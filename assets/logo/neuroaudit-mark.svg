@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- Outer Scanner Target Ring -->
+  <circle cx="50" cy="50" r="44" stroke="#202832" stroke-width="1.5" stroke-dasharray="4 4" />
+  <circle cx="50" cy="50" r="36" stroke="#00F0FF" stroke-width="1.2" stroke-opacity="0.8" />
+  
+  <!-- Coordinate reticle crosshairs -->
+  <line x1="50" y1="4" x2="50" y2="18" stroke="#00F0FF" stroke-width="1.5" />
+  <line x1="50" y1="82" x2="50" y2="96" stroke="#00F0FF" stroke-width="1.5" />
+  <line x1="4" y1="50" x2="18" y2="50" stroke="#00F0FF" stroke-width="1.5" />
+  <line x1="82" y1="50" x2="96" y2="50" stroke="#00F0FF" stroke-width="1.5" />
+  
+  <!-- Inner MRI Resonant Core -->
+  <circle cx="50" cy="50" r="26" stroke="#202832" stroke-width="1.5" />
+  <circle cx="50" cy="50" r="18" stroke="#D4AF37" stroke-width="1.5" stroke-opacity="0.85" />
+  
+  <!-- Neural Cross-Section Data Nodes -->
+  <circle cx="50" cy="50" r="4" fill="#00F0FF" />
+  <circle cx="38" cy="38" r="2.5" fill="#D4AF37" />
+  <circle cx="62" cy="38" r="2.5" fill="#00F0FF" />
+  <circle cx="38" cy="62" r="2.5" fill="#00F0FF" />
+  <circle cx="62" cy="62" r="2.5" fill="#D4AF37" />
+  
+  <!-- Verification vectors -->
+  <line x1="38" y1="38" x2="50" y2="50" stroke="#8D98A6" stroke-width="0.8" stroke-dasharray="2 2" />
+  <line x1="62" y1="38" x2="50" y2="50" stroke="#8D98A6" stroke-width="0.8" stroke-dasharray="2 2" />
+  <line x1="38" y1="62" x2="50" y2="50" stroke="#8D98A6" stroke-width="0.8" stroke-dasharray="2 2" />
+  <line x1="62" y1="62" x2="50" y2="50" stroke="#8D98A6" stroke-width="0.8" stroke-dasharray="2 2" />
+  
+  <!-- Voxel angle marks -->
+  <path d="M 28 50 A 22 22 0 0 1 50 28" fill="none" stroke="#00F0FF" stroke-width="2" stroke-linecap="round" />
+  <path d="M 72 50 A 22 22 0 0 1 50 72" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" />
+</svg>
