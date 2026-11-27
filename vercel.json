@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/neuroaudit", "destination": "/index.html" },
+    { "source": "/neuroaudit/", "destination": "/index.html" }
+  ]
+}

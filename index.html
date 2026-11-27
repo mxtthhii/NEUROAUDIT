@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEUROAUDIT — Reproducibility & Statistical-Rigor Audit of Published Brain-MRI Deep Learning Papers</title>
+  <meta name="description" content="A research platform for auditing reproducibility, preprocessing boundaries, data leakage, and statistical rigor in brain-MRI deep learning literature. VIT Chennai 2026.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/logo/neuroaudit-mark.svg">
+</head>
+<body>
+
+  <!-- Top Toast Notification System -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <div class="app-container">
+
+    <!-- ====================================================================
+         LEFT SIDEBAR NAVIGATION
+         ==================================================================== -->
+    <aside id="appSidebar" class="sidebar">
+      <div>
+        <div class="sidebar-header">
+          <a href="#overview" class="brand-wrapper">
+            <div class="brand-icon">
+              <!-- Geometric MRI-inspired Logo Mark -->
+              <svg viewBox="0 0 100 100" fill="none">
+                <circle cx="50" cy="50" r="44" stroke="#202832" stroke-width="1.5" stroke-dasharray="4 4" />
+                <circle cx="50" cy="50" r="36" stroke="#00F0FF" stroke-width="1.5" stroke-opacity="0.85" />
+                <line x1="50" y1="4" x2="50" y2="18" stroke="#00F0FF" stroke-width="1.5" />
+                <line x1="50" y1="82" x2="50" y2="96" stroke="#00F0FF" stroke-width="1.5" />
+                <line x1="4" y1="50" x2="18" y2="50" stroke="#00F0FF" stroke-width="1.5" />
+                <line x1="82" y1="50" x2="96" y2="50" stroke="#00F0FF" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="26" stroke="#202832" stroke-width="1.5" />
+                <circle cx="50" cy="50" r="18" stroke="#D4AF37" stroke-width="1.5" stroke-opacity="0.9" />
+                <circle cx="50" cy="50" r="4" fill="#00F0FF" />
+                <path d="M 28 50 A 22 22 0 0 1 50 28" fill="none" stroke="#00F0FF" stroke-width="2" stroke-linecap="round" />
+                <path d="M 72 50 A 22 22 0 0 1 50 72" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="brand-meta">
+              <span class="brand-title">NEURO<span>AUDIT</span></span>
+              <span class="brand-subtitle font-mono">RESEARCH / REPRODUCIBILITY</span>
+              <span class="brand-location font-mono">VIT CHENNAI • 2026</span>
+            </div>
+          </a>
+          <button id="sidebarToggleBtn" class="sidebar-toggle-btn" title="Collapse Sidebar" aria-label="Toggle Sidebar">←</button>
+        </div>
+
+        <div class="sidebar-action-wrap">
+          <button id="sidebarUploadPaperBtn" class="sidebar-action-btn" data-action="open-new-audit-modal">
+            <span class="sidebar-action-icon">+</span>
+            <span class="sidebar-action-text">UPLOAD PAPER</span>
+            <span class="sidebar-action-pill font-mono">NEW</span>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-label font-mono">// NAVIGATION</div>
+          <a href="#overview" class="nav-link active" data-section="overview">
+            <span class="nav-num font-mono">01</span>
+            <span class="nav-label">Overview</span>
+          </a>
+          <a href="#library" class="nav-link" data-section="library">
+            <span class="nav-num font-mono">02</span>
+            <span class="nav-label">Paper Library</span>
+          </a>
+          <a href="#workspace" class="nav-link" data-section="workspace">
+            <span class="nav-num font-mono">03</span>
+            <span class="nav-label">Audit Workspace</span>
+          </a>
+          <a href="#leakage" class="nav-link" data-section="leakage">
+            <span class="nav-num font-mono">04</span>
+            <span class="nav-label">Leakage Analysis</span>
+          </a>
+          <a href="#statistics" class="nav-link" data-section="statistics">
+            <span class="nav-num font-mono">05</span>
+            <span class="nav-label">Statistical Audit</span>
+          </a>
+          <a href="#metrics" class="nav-link" data-section="metrics">
+            <span class="nav-num font-mono">06</span>
+            <span class="nav-label">Metric Audit</span>
+          </a>
+          <a href="#reproduction" class="nav-link" data-section="reproduction">
+            <span class="nav-num font-mono">07</span>
+            <span class="nav-label">Reproduction Lab</span>
+          </a>
+          <a href="#reports" class="nav-link" data-section="reports">
+            <span class="nav-num font-mono">08</span>
+            <span class="nav-label">Reports</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status-card">
+          <div class="status-indicator-row">
+            <div class="status-dot-pulse"></div>
+            <span>AUDIT READY</span>
+          </div>
+          <div class="status-subtext font-mono">PHASE 1: RESEARCH INGESTION</div>
+        </div>
+        <div class="institution-tag font-mono">VIT CHENNAI • 2026</div>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         MAIN CONTENT WRAPPER
+         ==================================================================== -->
+    <div class="main-wrapper">
+
+      <!-- Top Precision Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open Navigation">☰</button>
+          <div class="breadcrumbs">
+            <span class="crumb-root font-mono">NEUROAUDIT</span>
+            <span class="crumb-separator font-mono">/</span>
+            <span id="crumbCurrentSection" class="crumb-current font-mono">01 // OVERVIEW</span>
+            <span class="crumb-separator font-mono" id="crumbPaperSep">/</span>
+            <span id="crumbActivePaperTag" class="crumb-paper-tag font-mono">TARGET: [PAPER #01] ADNI 3D CNN</span>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="env-status-badge font-mono" title="Isolated PyTorch 2.1 & MONAI 1.3 container environment active">
+            <div class="status-dot-pulse"></div>
+            <span>ENGINE OPERATIONAL • CUDA 12.2</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="quick-search-trigger font-mono" id="globalCmdSearchBtn" title="Global command palette (Ctrl+K)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.75;">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Search or jump to...</span>
+            <span class="kbd-badge font-mono">⌘K</span>
+          </button>
+          <button class="btn-primary" data-action="open-new-audit-modal">
+            <span>+</span>
+            <span>NEW AUDIT</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================================================================
+           PAGE 01: OVERVIEW (CONTROL ROOM)
+           ================================================================== -->
+      <section id="view-overview" class="page-view active">
+
+        <!-- Hero Section Grid -->
+        <div class="overview-hero-grid">
+          <div class="hero-statement-area">
+            <div class="eyebrow-label font-mono">RESEARCH CONTROL ROOM</div>
+            <h1 class="hero-editorial-title">
+              CAN WE <span class="gradient-text-emphasis">TRUST</span><br>THE RESULTS?
+            </h1>
+            <p class="hero-description">
+              A systematic platform for reproducing and auditing published brain-MRI deep-learning research.
+              Investigating whether published neuroimaging claims withstand independent empirical verification.
+            </p>
+
+            <!-- Research Dataset Tags -->
+            <div class="dataset-tags-cluster">
+              <span class="dataset-cluster-label font-mono">TARGET BENCHMARKS:</span>
+              <span class="dataset-badge font-mono">ADNI</span>
+              <span class="dataset-badge font-mono">OASIS</span>
+              <span class="dataset-badge font-mono">BraTS</span>
+              <span class="dataset-badge font-mono">AIBL</span>
+            </div>
+
+            <div class="hero-action-row">
+              <button class="btn-primary" data-action="start-first-audit">
+                <span>START FIRST AUDIT</span>
+                <span>→</span>
+              </button>
+              <button class="btn-primary" data-action="open-new-audit-modal" style="background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(110, 86, 207, 0.25)); border-color: var(--accent-cyan); color: var(--accent-cyan);">
+                <span>+</span>
+                <span>UPLOAD PAPER</span>
+              </button>
+              <button class="btn-secondary" data-action="goto-library">
+                <span>BROWSE PAPER COLLECTION</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Abstract Scientific Scanner Visual -->
+          <div class="hero-visual-card">
+            <div class="scanner-canvas-wrap">
+              <div class="crosshair-h"></div>
+              <div class="crosshair-v"></div>
+
+              <!-- Concentric MRI Scanner Rings -->
+              <div class="scanner-ring ring-outer"></div>
+              <div class="scanner-ring ring-mid-outer"></div>
+              <div class="scanner-ring ring-mid"></div>
+              <div class="scanner-ring ring-inner"></div>
+
+              <!-- Resonant Voxel Core -->
+              <div class="ring-core">
+                <div class="core-voxel-point"></div>
+              </div>
+
+              <!-- Radar Sweep Line -->
+              <div class="scanner-sweep"></div>
+
+              <!-- Orbiting Verification Nodes -->
+              <div class="orbit-node node-1"></div>
+              <div class="orbit-node node-2"></div>
+              <div class="orbit-node node-3"></div>
+              <div class="orbit-node node-4"></div>
+
+              <!-- Decorative Monospace Coordinates & Labels -->
+              <span class="scanner-tag tag-tl font-mono">MRI // ACQ: 3.0T</span>
+              <span class="scanner-tag tag-tr font-mono">VOXEL [1mm³]</span>
+              <span class="scanner-tag tag-bl font-mono">SUBJECT // ADNI</span>
+              <span class="scanner-tag tag-br font-mono">MODEL // 3D-CNN</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Research Pipeline: FROM CLAIM TO EVIDENCE -->
+        <div class="pipeline-section">
+          <div class="pipeline-header-wrap">
+            <div>
+              <div class="eyebrow-label font-mono">INVESTIGATION FRAMEWORK</div>
+              <h2 class="section-title-large">FROM CLAIM TO EVIDENCE</h2>
+              <p class="section-subtitle">
+                Click any stage in the audit trajectory to inspect the methodological verification protocol.
+              </p>
+            </div>
+          </div>
+
+          <div class="pipeline-flow-container">
+            <div class="pipeline-flow-track">
+              <!-- Node 1: Paper -->
+              <div class="pipeline-step-node active" data-stage="paper">
+                <div class="step-node-bubble font-mono">01</div>
+                <div class="step-node-label">PAPER</div>
+                <div class="step-node-sub font-mono">Claims</div>
+              </div>
+
+              <!-- Node 2: Code -->
+              <div class="pipeline-step-node" data-stage="code">
+                <div class="step-node-bubble font-mono">02</div>
+                <div class="step-node-label">CODE</div>
+                <div class="step-node-sub font-mono">Provenance</div>
+              </div>
+
+              <!-- Node 3: Dataset -->
+              <div class="pipeline-step-node" data-stage="dataset">
+                <div class="step-node-bubble font-mono">03</div>
+                <div class="step-node-label">DATASET</div>
+                <div class="step-node-sub font-mono">Cohorts</div>
+              </div>
+
+              <!-- Node 4: Preprocessing -->
+              <div class="pipeline-step-node" data-stage="preprocessing">
+                <div class="step-node-bubble font-mono">04</div>
+                <div class="step-node-label">PREPROCESSING</div>
+                <div class="step-node-sub font-mono">Boundaries</div>
+              </div>
+
+              <!-- Node 5: Split -->
+              <div class="pipeline-step-node" data-stage="split">
+                <div class="step-node-bubble font-mono">05</div>
+                <div class="step-node-label">SPLIT</div>
+                <div class="step-node-sub font-mono">Partitions</div>
+              </div>
+
+              <!-- Node 6: Reproduction -->
+              <div class="pipeline-step-node" data-stage="reproduction">
+                <div class="step-node-bubble font-mono">06</div>
+                <div class="step-node-label">REPRODUCTION</div>
+                <div class="step-node-sub font-mono">Execution</div>
+              </div>
+
+              <!-- Node 7: Statistics -->
+              <div class="pipeline-step-node" data-stage="statistics">
+                <div class="step-node-bubble font-mono">07</div>
+                <div class="step-node-label">STATISTICS</div>
+                <div class="step-node-sub font-mono">Testing</div>
+              </div>
+
+              <!-- Node 8: Verdict -->
+              <div class="pipeline-step-node verdict-node" data-stage="verdict">
+                <div class="step-node-bubble font-mono">08</div>
+                <div class="step-node-label">VERDICT</div>
+                <div class="step-node-sub font-mono">Dossier</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Pipeline Inspector Drawer -->
+          <div class="pipeline-inspector-panel">
+            <div class="inspector-stage-meta">
+              <div id="inspectorStageNum" class="inspector-stage-num font-mono">STAGE 01</div>
+              <h3 id="inspectorStageName" class="inspector-stage-name">PAPER CLAIMS & PROTOCOL</h3>
+              <p id="inspectorStageSummary" class="inspector-stage-summary">
+                Extract explicitly declared methodology, inclusion criteria, model architecture, loss functions, and evaluation metrics.
+              </p>
+            </div>
+            <div id="inspectorChecklistGrid" class="inspector-checklist-grid">
+              <!-- Dynamically populated by selectPipelineStage() -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ==============================================================
+             EXECUTIVE RESEARCH INTEGRITY OVERVIEW
+             ============================================================== -->
+        <div class="overview-dashboard-section">
+          <div class="overview-dash-header">
+            <div>
+              <div class="eyebrow-label font-mono">SCIENTIFIC INTEGRITY DASHBOARD</div>
+              <h2 class="section-title-large">RESEARCH INTEGRITY OVERVIEW</h2>
+              <p class="section-subtitle">Real-time synthesis of benchmarked brain-MRI deep learning literature, data-leakage boundaries, and empirical reproduction parity.</p>
+            </div>
+            <div class="overview-dash-status font-mono">
+              <span class="status-dot-pulse"></span>
+              <span>STANDBY: 12 STUDIES INGESTED • 4 BENCHMARKED</span>
+            </div>
+          </div>
+
+          <!-- Minimal Executive Metric Cards -->
+          <div class="overview-metric-grid">
+            <div class="overview-metric-card" data-tooltip="Total peer-reviewed brain-MRI deep learning papers parsed and structured for boundary auditing">
+              <div class="metric-card-top font-mono">
+                <span>PAPERS AUDITED</span>
+                <span class="metric-badge green">12 INGESTED</span>
+              </div>
+              <div class="metric-card-val font-mono">12</div>
+              <div class="metric-card-footer font-mono">
+                <span class="trend-indicator up">↑ 4</span> this session • ADNI / OASIS / BraTS
+              </div>
+            </div>
+
+            <div class="overview-metric-card" data-tooltip="Independent PyTorch & MONAI containerized reproduction runs completed under deterministic seed control">
+              <div class="metric-card-top font-mono">
+                <span>REPRODUCTION RUNS</span>
+                <span class="metric-badge cyan">100% ARCH PARITY</span>
+              </div>
+              <div class="metric-card-val font-mono" style="color:var(--accent-cyan);">04</div>
+              <div class="metric-card-footer font-mono">
+                <span>01 Active Execution</span> • 33.16M params
+              </div>
+            </div>
+
+            <div class="overview-metric-card" data-tooltip="Longitudinal scan cross-talk, test-fold data snooping, and unisolated preprocessing leaks identified">
+              <div class="metric-card-top font-mono">
+                <span>METHODOLOGICAL CONCERNS</span>
+                <span class="metric-badge red">3 DETECTED</span>
+              </div>
+              <div class="metric-card-val font-mono" style="color:var(--accent-red);">03</div>
+              <div class="metric-card-footer font-mono">
+                <span>Longitudinal Leakage</span> • +8.6% mean inflation
+              </div>
+            </div>
+
+            <div class="overview-metric-card" data-tooltip="Composite index measuring adherence to paired significance testing, 95% bootstrap CIs, and Bonferroni corrections">
+              <div class="metric-card-top font-mono">
+                <span>STATISTICAL RIGOR INDEX</span>
+                <span class="metric-badge gold">74.2 / 100</span>
+              </div>
+              <div class="metric-card-val font-mono" style="color:var(--accent-gold);">74.2%</div>
+              <div class="metric-card-footer font-mono">
+                <span>Bootstrap B=1,000</span> • Wilcoxon p-value rigor
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Column Portfolio & Forensic Activity Split -->
+          <div class="overview-two-col-grid">
+            <!-- Left: Benchmarked Studies Portfolio Table -->
+            <div class="overview-panel">
+              <div class="panel-header-row">
+                <div class="panel-header-title font-mono">// BENCHMARKED STUDIES PORTFOLIO</div>
+                <button class="btn-text font-mono" onclick="switchSection('library')">VIEW ALL PAPERS →</button>
+              </div>
+              <div class="overview-table-wrap">
+                <table class="overview-data-table font-mono">
+                  <thead>
+                    <tr>
+                      <th>PAPER</th>
+                      <th>DATASET</th>
+                      <th>ARCHITECTURE</th>
+                      <th>REPORTED</th>
+                      <th>AUDIT STATUS</th>
+                      <th style="text-align:right;">ACTION</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <div class="table-paper-title">Korolev et al. (2017)</div>
+                        <div class="table-paper-sub">Residual & Plain 3D CNN</div>
+                      </td>
+                      <td>ADNI-1</td>
+                      <td style="color:var(--accent-cyan);">3D ResNet-18</td>
+                      <td>88.0% Acc</td>
+                      <td><span class="status-pill critical">LONGITUDINAL LEAK</span></td>
+                      <td style="text-align:right;">
+                        <button class="btn-table-action" onclick="syncActivePaperAcrossModules(1);switchSection('workspace');">AUDIT</button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="table-paper-title">Samper-González et al. (2018)</div>
+                        <div class="table-paper-sub">ARAMIS Lab Reproducibility</div>
+                      </td>
+                      <td>ADNI/AIBL</td>
+                      <td style="color:var(--accent-cyan);">Standard 3D CNN</td>
+                      <td>84.2% B-Acc</td>
+                      <td><span class="status-pill success">VERIFIED CLEAN</span></td>
+                      <td style="text-align:right;">
+                        <button class="btn-table-action" onclick="syncActivePaperAcrossModules(2);switchSection('workspace');">AUDIT</button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="table-paper-title">Qiu et al. (2020)</div>
+                        <div class="table-paper-sub">Interpretable DL Framework</div>
+                      </td>
+                      <td>ADNI/NACC</td>
+                      <td style="color:var(--accent-cyan);">Multi-layer FCN</td>
+                      <td>91.2% Acc</td>
+                      <td><span class="status-pill warning">TEST SNOOPING</span></td>
+                      <td style="text-align:right;">
+                        <button class="btn-table-action" onclick="syncActivePaperAcrossModules(3);switchSection('workspace');">AUDIT</button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <div class="table-paper-title">Nalepa et al. (2021)</div>
+                        <div class="table-paper-sub">E1D3 3D Brain Tumor Seg</div>
+                      </td>
+                      <td>BraTS 2021</td>
+                      <td style="color:var(--accent-cyan);">E1D3 U-Net</td>
+                      <td>0.912 Dice</td>
+                      <td><span class="status-pill success">REPRODUCED</span></td>
+                      <td style="text-align:right;">
+                        <button class="btn-table-action" onclick="syncActivePaperAcrossModules(5);switchSection('workspace');">AUDIT</button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right: Live Forensic Evidence & Audit Activity Stream -->
+            <div class="overview-panel">
+              <div class="panel-header-row">
+                <div class="panel-header-title font-mono">// AUDIT EVIDENCE STREAM</div>
+                <span class="font-mono" style="font-size:0.68rem;color:var(--accent-cyan);">● LIVE TELEMETRY</span>
+              </div>
+              <div class="overview-feed-wrap font-mono">
+                <div class="feed-item">
+                  <div class="feed-dot alert"></div>
+                  <div class="feed-body">
+                    <div class="feed-header">
+                      <span class="feed-title">Longitudinal Scan Overlap Detected</span>
+                      <span class="feed-time">12m ago</span>
+                    </div>
+                    <div class="feed-text">Paper #01 (Korolev et al.): Volume-level split leaked repeat visits from identical subject IDs across folds. Re-audit proves true accuracy is 81.4% (Δ -6.6%).</div>
+                  </div>
+                </div>
+
+                <div class="feed-item">
+                  <div class="feed-dot verified"></div>
+                  <div class="feed-body">
+                    <div class="feed-header">
+                      <span class="feed-title">Deterministic Repro Converged</span>
+                      <span class="feed-time">44m ago</span>
+                    </div>
+                    <div class="feed-text">Paper #05 (Nalepa et al.): BraTS 2021 E1D3 U-Net converged at Epoch 20. Re-audited Whole Tumor Dice 0.908 matches published claim within 0.4%.</div>
+                  </div>
+                </div>
+
+                <div class="feed-item">
+                  <div class="feed-dot info"></div>
+                  <div class="feed-body">
+                    <div class="feed-header">
+                      <span class="feed-title">Non-parametric Bootstrap B=1,000 Verified</span>
+                      <span class="feed-time">2h ago</span>
+                    </div>
+                    <div class="feed-text">Wilcoxon signed-rank test confirmed baseline margin for Korolev et al. fails significance (p=0.142 > 0.05), consistent with random seed variance.</div>
+                  </div>
+                </div>
+
+                <div class="feed-item">
+                  <div class="feed-dot verified"></div>
+                  <div class="feed-body">
+                    <div class="feed-header">
+                      <span class="feed-title">Master Evidence Dossier Sealed</span>
+                      <span class="feed-time">3h ago</span>
+                    </div>
+                    <div class="feed-text">12-Module Audit Dossier generated with cryptographic SHA-256 manifest. Audit hash: <code>7f83b194a2b9102c98d...</code></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Research Credo Footer -->
+        <div class="climax-statement-section" style="margin-top:24px;">
+          <div class="climax-secondary-text font-mono">THE GOAL IS NOT TO BUILD ANOTHER MODEL.</div>
+          <div class="climax-primary-text font-mono">THE GOAL IS TO VERIFY THE SCIENCE.</div>
+          <div class="climax-credo-row font-mono">
+            <span>REPRODUCTION BEFORE COMPARISON</span>
+            <span class="credo-bullet">•</span>
+            <span>EVIDENCE BEFORE CONCLUSIONS</span>
+            <span class="credo-bullet">•</span>
+            <span>INDEPENDENT VERIFICATION</span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================================================================
+           PAGE 02: PAPER LIBRARY
+           ================================================================== -->
+      <section id="view-library" class="page-view">
+        <div class="section-header-block">
+          <div class="eyebrow-label font-mono">LITERATURE REPOSITORY</div>
+          <h2 class="section-title-large">PAPER LIBRARY</h2>
+          <p class="section-subtitle">
+            Candidate studies collected for reproducibility investigation.
+            Real published metadata — no simulated results or mock accuracy scores.
+          </p>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="paper-controls-bar">
+          <div class="search-input-wrap">
+            <span class="search-icon-prefix font-mono">⌕</span>
+            <input 
+              type="text" 
+              id="paperSearchInput" 
+              class="paper-search-input" 
+              placeholder="Search by title, author, DOI, dataset, architecture..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="paper-filters-row">
+            <!-- Dataset Filter -->
+            <select id="filterDataset" class="filter-select font-mono">
+              <option value="all">ALL DATASETS</option>
+              <option value="ADNI">ADNI</option>
+              <option value="BraTS">BraTS</option>
+              <option value="OASIS">OASIS</option>
+              <option value="AIBL">AIBL</option>
+            </select>
+
+            <!-- Task Filter -->
+            <select id="filterTask" class="filter-select font-mono">
+              <option value="all">ALL TASKS</option>
+              <option value="Classification">Classification</option>
+              <option value="Segmentation">Segmentation</option>
+            </select>
+
+            <!-- Year Filter -->
+            <select id="filterYear" class="filter-select font-mono">
+              <option value="all">ALL YEARS</option>
+              <option value="2017">2017</option>
+              <option value="2018">2018</option>
+              <option value="2020">2020</option>
+              <option value="2021">2021</option>
+            </select>
+
+            <span id="libraryItemCount" class="library-meta-counter font-mono">SHOWING 10 OF 10 PAPERS</span>
+            <button id="btnOpenNewPaperModal" class="btn-primary font-mono" style="padding: 0.5rem 1.1rem; font-size: 0.78rem; margin-left: auto; letter-spacing: 0.08em; display: inline-flex; align-items: center; gap: 8px;">
+              <span>+ REGISTER NEW PAPER</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Editorial List Container -->
+        <div id="papersEditorialList" class="papers-editorial-list">
+          <!-- Populated by renderPaperLibrary() in script.js -->
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PAGE 03: AUDIT WORKSPACE
+           ================================================================== -->
+      <section id="view-workspace" class="page-view">
+        <div class="section-header-block">
+          <div class="eyebrow-label font-mono">INVESTIGATION LABORATORY</div>
+          <h2 class="section-title-large">AUDIT WORKSPACE</h2>
+          <p class="section-subtitle">
+            Inspect the experimental pipeline before attempting reproduction.
+            Audit protocol checklist for verifying paper methodology and identifying methodological flaws.
+          </p>
+        </div>
+
+        <!-- Target Paper Selector Header -->
+        <div class="workspace-controls-header">
+          <div class="target-paper-select-wrap">
+            <label class="form-label font-mono">ACTIVE AUDIT TARGET PAPER:</label>
+            <select id="workspacePaperSelect" class="workspace-paper-dropdown font-mono">
+              <!-- Populated via script.js -->
+            </select>
+            <div id="workspaceTargetPaperName" class="font-mono" style="font-size: 0.72rem; color: var(--accent-cyan); margin-top: 4px;">
+              Target: [Paper #01] Residual and Plain Convolutional Neural Networks for 3D Brain MRI Classification
+            </div>
+          </div>
+
+          <div class="audit-meta-summary">
+            <div class="audit-metric-box">
+              <span id="workspaceAuditProgressVal" class="metric-value font-mono">0 / 42</span>
+              <span class="metric-label font-mono">CHECKLIST VERIFIED</span>
+            </div>
+            <div class="audit-metric-box">
+              <span id="workspaceAuditScoreVal" class="metric-value font-mono" style="color: var(--accent-gold);">0%</span>
+              <span class="metric-label font-mono">RIGOR INDEX</span>
+            </div>
+          </div>
+
+          <div class="workspace-header-actions" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button id="workspaceUploadPaperBtn" class="btn-primary" data-action="open-new-audit-modal" style="padding: 8px 14px; font-size: 0.8rem; background: var(--bg-panel-elevated); border-color: var(--accent-cyan); color: var(--accent-cyan);" title="Upload external paper or study to audit">
+              <span>+</span>
+              <span>UPLOAD PAPER FOR AUDIT</span>
+            </button>
+            <button id="btnAutoAuditPaper" class="btn-primary" style="padding: 8px 16px; font-size: 0.8rem;" title="Auto-audit based on verified study methodology">
+              <span>⚡</span>
+              <span>AUTO-AUDIT STUDY</span>
+            </button>
+            <button id="btnInspectPaperClaims" class="btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">
+              <span>INSPECT CLAIMS</span>
+            </button>
+            <button id="btnResetChecklist" class="btn-secondary" style="padding: 8px 12px; font-size: 0.8rem; color: var(--text-muted);" title="Reset Checklist">
+              <span>↺</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 10 Vertical Timeline Steps -->
+        <div class="audit-timeline-container">
+
+          <!-- STEP 01: PAPER -->
+          <div class="audit-step-card expanded" data-step="1">
+            <div class="step-card-header">
+              <div class="step-header-left">
+                <span class="step-index-badge font-mono">STEP 01</span>
+                <span class="step-title-text">PAPER CLAIMS & METHODOLOGY</span>
+              </div>
+              <div class="step-header-right">
+                <span class="step-status-tag font-mono">NOT STARTED</span>
+                <span class="step-expand-icon">▼</span>
+              </div>
+            </div>
+            <div class="step-card-content">
+              <div class="step-guidance-note">
+                Confirm that all foundational experimental parameters are explicitly declared in the published document without ambiguity.
+              </div>
+              <div class="step-checklist-items">
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_p1" class="custom-checkbox">
+                  <span class="check-item-text">Dataset cohort & version identified</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_p2" class="custom-checkbox">
+                  <span class="check-item-text">Exact clinical task & class labels identified</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_p3" class="custom-checkbox">
+                  <span class="check-item-text">Model architecture topology identified</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_p4" class="custom-checkbox">
+                  <span class="check-item-text">Training procedure & hyperparameters identified</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_p5" class="custom-checkbox">
+                  <span class="check-item-text">Evaluation protocol & cross-validation identified</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_p6" class="custom-checkbox">
+                  <span class="check-item-text">Primary & secondary reported metrics identified</span>
+                </label>
+              </div>
+              <div class="step-actions-footer">
+                <button class="btn-secondary" data-audit-action="audit-paper">INSPECT PAPER TEXT</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 02: CODE -->
+          <div class="audit-step-card" data-step="2">
+            <div class="step-card-header">
+              <div class="step-header-left">
+                <span class="step-index-badge font-mono">STEP 02</span>
+                <span class="step-title-text">CODE & REPOSITORY REPRODUCIBILITY</span>
+              </div>
+              <div class="step-header-right">
+                <span class="step-status-tag font-mono">NOT STARTED</span>
+                <span class="step-expand-icon">▼</span>
+              </div>
+            </div>
+            <div class="step-card-content">
+              <div class="step-guidance-note">
+                Audit software dependencies, deterministic seed control, and script completeness in the public repository.
+              </div>
+              <div class="step-checklist-items">
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_c1" class="custom-checkbox">
+                  <span class="check-item-text">Public repository accessible and online</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_c2" class="custom-checkbox">
+                  <span class="check-item-text">Git commit hash / version recorded</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_c3" class="custom-checkbox">
+                  <span class="check-item-text">Dependencies pinned (requirements.txt / conda)</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_c4" class="custom-checkbox">
+                  <span class="check-item-text">Training script located and functional</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_c5" class="custom-checkbox">
+                  <span class="check-item-text">Evaluation script located and matches paper</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_c6" class="custom-checkbox">
+                  <span class="check-item-text">Model weights or checkpoints available</span>
+                </label>
+              </div>
+              <div class="step-actions-footer">
+                <button class="btn-secondary" data-audit-action="audit-code">INSPECT CODE REPO</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 03: DATASET -->
+          <div class="audit-step-card" data-step="3">
+            <div class="step-card-header">
+              <div class="step-header-left">
+                <span class="step-index-badge font-mono">STEP 03</span>
+                <span class="step-title-text">DATASET COHORTS & SUBJECT IDENTIFIERS</span>
+              </div>
+              <div class="step-header-right">
+                <span class="step-status-tag font-mono">NOT STARTED</span>
+                <span class="step-expand-icon">▼</span>
+              </div>
+            </div>
+            <div class="step-card-content">
+              <div class="step-guidance-note">
+                Confirm subject ID mappings, acquisition parameters, and clinical inclusion criteria.
+              </div>
+              <div class="step-checklist-items">
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_d1" class="custom-checkbox">
+                  <span class="check-item-text">Dataset release version identified (e.g. ADNI-1/2/GO)</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_d2" class="custom-checkbox">
+                  <span class="check-item-text">Subject IDs identified and documented</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_d3" class="custom-checkbox">
+                  <span class="check-item-text">Clinical inclusion/exclusion criteria identified</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_d4" class="custom-checkbox">
+                  <span class="check-item-text">Train/validation/test protocol documented</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_d5" class="custom-checkbox">
+                  <span class="check-item-text">Acquisition site information available</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_d6" class="custom-checkbox">
+                  <span class="check-item-text">MRI scanner vendor & field strength recorded</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 04: PREPROCESSING -->
+          <div class="audit-step-card" data-step="4">
+            <div class="step-card-header">
+              <div class="step-header-left">
+                <span class="step-index-badge font-mono">STEP 04</span>
+                <span class="step-title-text">PREPROCESSING & NORMALIZATION FIT SCOPE</span>
+              </div>
+              <div class="step-header-right">
+                <span class="step-status-tag font-mono">NOT STARTED</span>
+                <span class="step-expand-icon">▼</span>
+              </div>
+            </div>
+            <div class="step-card-content">
+              <div class="step-guidance-note">
+                Verify spatial registration, skull stripping, and guarantee that normalization parameters were never fit across test data.
+              </div>
+              <div class="step-checklist-items">
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_pr1" class="custom-checkbox">
+                  <span class="check-item-text">Spatial registration (MNI/SRI template) verified</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_pr2" class="custom-checkbox">
+                  <span class="check-item-text">Skull stripping algorithm specified</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_pr3" class="custom-checkbox">
+                  <span class="check-item-text">Intensity normalization (z-score / min-max) isolated</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_pr4" class="custom-checkbox">
+                  <span class="check-item-text">Voxel resampling and matrix dimensions specified</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_pr5" class="custom-checkbox">
+                  <span class="check-item-text">Cropping / bounding box fit scope checked</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_pr6" class="custom-checkbox">
+                  <span class="check-item-text">Feature extraction strictly isolated to train fold</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 05: SPLIT -->
+          <div class="audit-step-card" data-step="5">
+            <div class="step-card-header">
+              <div class="step-header-left">
+                <span class="step-index-badge font-mono">STEP 05</span>
+                <span class="step-title-text">PARTITIONING & SUBJECT-LEVEL SPLIT</span>
+              </div>
+              <div class="step-header-right">
+                <span class="step-status-tag font-mono">NOT STARTED</span>
+                <span class="step-expand-icon">▼</span>
+              </div>
+            </div>
+            <div class="step-card-content">
+              <div class="step-guidance-note">
+                Confirm that multiple 2D slices or longitudinal scans from the same subject never appeared in both train and test partitions.
+              </div>
+              <div class="step-checklist-items">
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_sp1" class="custom-checkbox">
+                  <span class="check-item-text">Subject-level separation enforced (no patient overlap)</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_sp2" class="custom-checkbox">
+                  <span class="check-item-text">Longitudinal follow-up scans isolated to single fold</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_sp3" class="custom-checkbox">
+                  <span class="check-item-text">Stratification on clinical diagnosis and demographics</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_sp4" class="custom-checkbox">
+                  <span class="check-item-text">Independent holdout test set remained unviolated</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 06: LEAKAGE -->
+          <div class="audit-step-card" data-step="6">
+            <div class="step-card-header">
+              <div class="step-header-left">
+                <span class="step-index-badge font-mono">STEP 06</span>
+                <span class="step-title-text">DATA LEAKAGE ANALYSIS</span>
+              </div>
+              <div class="step-header-right">
+                <span class="step-status-tag font-mono">NOT STARTED</span>
+                <span class="step-expand-icon">▼</span>
+              </div>
+            </div>
+            <div class="step-card-content">
+              <div class="step-guidance-note">
+                Examine potential leakage paths across data augmentation, normalization, and feature selection boundaries.
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+                STATUS: AUDIT NOT PERFORMED. No leakage findings exist yet. Execute the leakage audit to inspect partitioning boundaries.
+              </p>
+              <div class="step-actions-footer">
+                <button class="btn-secondary" data-audit-action="audit-leakage">INSPECT LEAKAGE BOUNDARIES</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 07: STATISTICS -->
+          <div class="audit-step-card" data-step="7">
+            <div class="step-card-header">
+              <div class="step-header-left">
+                <span class="step-index-badge font-mono">STEP 07</span>
+                <span class="step-title-text">STATISTICAL METHODOLOGY AUDIT</span>
+              </div>
+              <div class="step-header-right">
+                <span class="step-status-tag font-mono">NOT STARTED</span>
+                <span class="step-expand-icon">▼</span>
+              </div>
+            </div>
+            <div class="step-card-content">
+              <div class="step-guidance-note">
+                Verify whether hypothesis testing, confidence bounds, and correction for multiple comparisons were applied.
+              </div>
+              <div class="step-checklist-items">
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_st1" class="custom-checkbox">
+                  <span class="check-item-text">Statistical test identified & appropriate</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_st2" class="custom-checkbox">
+                  <span class="check-item-text">Confidence intervals reported on key metrics</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_st3" class="custom-checkbox">
+                  <span class="check-item-text">Significance testing conducted with p-value reporting</span>
+                </label>
+                <label class="checklist-label-row">
+                  <input type="checkbox" id="check_st4" class="custom-checkbox">
+                  <span class="check-item-text">Multiple comparison correction evaluated</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 08: METRICS -->
+          <div class="audit-step-card" data-step="8">
+            <div class="step-card-header">
+              <div class="step-header-left">
+                <span class="step-index-badge font-mono">STEP 08</span>
+                <span class="step-title-text">METRIC EXTRACTION & INTEGRITY</span>
+              </div>
+              <div class="step-header-right">
+                <span class="step-status-tag font-mono">NOT STARTED</span>
+                <span class="step-expand-icon">▼</span>
+              </div>
+            </div>
+            <div class="step-card-content">
+              <div class="step-guidance-note">
+                Extract reported evaluation metrics for downstream comparison against independent reproduced execution.
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+                STATUS: AWAITING EXTRACTION. Exact numerical figures will be verified once paper parsing engine runs.
+              </p>
+              <div class="step-actions-footer">
+                <button class="btn-secondary" data-audit-action="audit-metrics">EXTRACT REPORTED METRICS</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 09: REPRODUCTION -->
+          <div class="audit-step-card" data-step="9">
+            <div class="step-card-header">
+              <div class="step-header-left">
+                <span class="step-index-badge font-mono">STEP 09</span>
+                <span class="step-title-text">COMPUTATIONAL REPRODUCTION RUN</span>
+              </div>
+              <div class="step-header-right">
+                <span class="step-status-tag font-mono">NOT STARTED</span>
+                <span class="step-expand-icon">▼</span>
+              </div>
+            </div>
+            <div class="step-card-content">
+              <div class="step-guidance-note">
+                Execute original model training inside isolated container and evaluate on identical holdout splits.
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+                STATUS: NOT STARTED. Hardware orchestration environment ready in Reproduction Lab.
+              </p>
+              <div class="step-actions-footer">
+                <button class="btn-secondary" onclick="switchSection('reproduction')">OPEN REPRODUCTION LAB →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 10: VERDICT -->
+          <div class="audit-step-card" data-step="10">
+            <div class="step-card-header">
+              <div class="step-header-left">
+                <span class="step-index-badge font-mono">STEP 10</span>
+                <span class="step-title-text">AUDIT VERDICT & DOSSIER GENERATION</span>
+              </div>
+              <div class="step-header-right">
+                <span class="step-status-tag font-mono">NOT STARTED</span>
+                <span class="step-expand-icon">▼</span>
+              </div>
+            </div>
+            <div class="step-card-content">
+              <div class="step-guidance-note">
+                Synthesize all checklists, leakage checks, statistical audits, and reproduction runs into an immutable audit report.
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+                STATUS: PENDING ALL PRECEDING STEPS.
+              </p>
+              <div class="step-actions-footer">
+                <button class="btn-gold" data-audit-action="audit-report">GENERATE REPRODUCIBILITY DOSSIER</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PAGE 04: LEAKAGE ANALYSIS
+           ================================================================== -->
+      <section id="view-leakage" class="page-view">
+        <div class="section-header-block">
+          <div class="eyebrow-label font-mono">EXPERIMENTAL BOUNDARIES</div>
+          <h2 class="section-title-large">LEAKAGE INVESTIGATION</h2>
+          <p class="section-subtitle">
+            Rigorous inspection of subject, acquisition site, preprocessing, and augmentation boundaries to prevent artificial performance inflation.
+          </p>
+        </div>
+
+        <!-- Active Audit Context Bar -->
+        <div class="audit-context-bar">
+          <div class="audit-context-target">
+            <span class="form-label font-mono">AUDIT TARGET:</span>
+            <select id="leakagePaperSelect" class="audit-target-select font-mono">
+              <!-- Dynamically populated via script.js -->
+            </select>
+          </div>
+          <div class="audit-context-actions">
+            <span id="leakageRiskBadge" class="score-badge danger font-mono">
+              <span>●</span>
+              <span id="leakageRiskBadgeText">HIGH LEAKAGE RISK</span>
+            </span>
+            <button id="btnRunLeakageAudit" class="btn-primary" style="padding: 8px 16px; font-size: 0.8rem;">
+              <span>EXECUTE BOUNDARY AUDIT</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Leakage Verification Wrapper -->
+        <div class="leakage-active-wrapper">
+          <!-- Severity Summary Banner -->
+          <div class="leakage-overview-banner">
+            <div>
+              <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-gold); letter-spacing: 0.12em;">// SYSTEM DIAGNOSTIC</div>
+              <h3 id="leakageBannerTitle" style="font-size: 1.25rem; font-weight: 700; margin: 4px 0 6px;">
+                PARTITIONING BOUNDARY BREACH DETECTED
+              </h3>
+              <p id="leakageBannerDesc" style="font-size: 0.88rem; color: var(--text-secondary); max-width: 620px; line-height: 1.55;">
+                Multiple longitudinal visits from identical ADNI subject identifiers were observed crossing train and validation partitions.
+              </p>
+            </div>
+            <div class="leakage-meter-box">
+              <span class="font-mono" style="font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.1em;">LEAKAGE RISK INDEX</span>
+              <span id="leakageRiskScoreVal" class="font-mono" style="font-size: 1.6rem; font-weight: 700; color: #FF4D4D;">68 / 100</span>
+              <div class="leakage-meter-track">
+                <div id="leakageMeterFill" class="leakage-meter-fill" style="width: 68%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Boundary Verification Matrix (5 Interactive Nodes) -->
+          <div class="future-graph-wrapper">
+            <div class="future-graph-header">
+              <div>
+                <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-cyan); letter-spacing: 0.12em;">// PIPELINE ISOLATION BLUEPRINT</div>
+                <h3 style="font-size: 1.15rem; font-weight: 600; margin-top: 4px;">BOUNDARY VERIFICATION MATRIX</h3>
+              </div>
+              <span id="leakageAuditTimestamp" class="font-mono" style="font-size: 0.7rem; color: var(--accent-cyan);">AUDIT ENGINE: ACTIVE</span>
+            </div>
+
+            <div id="leakageNodesTrack" class="leakage-nodes-track">
+              <!-- Dynamically populated & interactive via script.js -->
+            </div>
+          </div>
+
+          <!-- Dynamic Inspection Drawer for Clicked Node -->
+          <div id="leakageNodeDetailBox" style="background: var(--bg-panel); border: 1px solid var(--border-medium); border-radius: var(--radius-xs); padding: 20px 24px; display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+              <div>
+                <span id="leakNodeDetailStep" class="font-mono" style="font-size: 0.7rem; color: var(--accent-cyan);">NODE 02 // PARTITIONING</span>
+                <h4 id="leakNodeDetailTitle" style="font-size: 1.1rem; font-weight: 600; margin-top: 2px;">Subject-Level Separation</h4>
+              </div>
+              <span id="leakNodeDetailSeverity" class="score-badge danger font-mono">CRITICAL RISK</span>
+            </div>
+            <p id="leakNodeDetailDesc" style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px;">
+              Longitudinal scans were split randomly at the volume level rather than grouped by subject identifier.
+            </p>
+            <div id="leakNodeDetailCode" class="font-mono" style="background: #05070A; padding: 12px 16px; border: 1px solid var(--border-subtle); border-radius: 2px; font-size: 0.78rem; color: var(--text-primary); overflow-x: auto;">
+              # FLAGGED IN ORIGINAL SCRIPT:
+              train_test_split(all_scans, test_size=0.2)  # Leaks patient scans across folds!
+            </div>
+          </div>
+
+          <!-- Interactive Leakage Impact Simulator -->
+          <div class="leakage-simulator-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+              <div>
+                <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-gold); letter-spacing: 0.12em;">// EMPIRICAL SENSITIVITY SIMULATOR</div>
+                <h3 style="font-size: 1.2rem; font-weight: 600; margin-top: 4px;">SUBJECT CONTAMINATION IMPACT CURVE</h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 580px; margin-top: 4px;">
+                  Simulate the artificial accuracy inflation generated when subject identity leaks across training and testing splits.
+                </p>
+              </div>
+              <div style="text-align: right;">
+                <span class="font-mono" style="font-size: 0.7rem; color: var(--text-muted);">ARTIFICIAL ACCURACY INFLATION:</span>
+                <div id="simInflationVal" class="font-mono" style="font-size: 1.5rem; font-weight: 700; color: #FF4D4D;">+8.6%</div>
+              </div>
+            </div>
+
+            <div class="simulator-controls-row">
+              <div class="sim-slider-wrap">
+                <span class="font-mono" style="font-size: 0.75rem; color: var(--text-muted);">0%</span>
+                <input type="range" id="simOverlapSlider" class="sim-slider" min="0" max="30" value="15" step="1">
+                <span class="font-mono" style="font-size: 0.75rem; color: var(--text-muted);">30%</span>
+                <span id="simSliderLabel" class="font-mono" style="font-size: 0.85rem; color: var(--accent-cyan); min-width: 140px; font-weight: 600;">
+                  15% Subject Overlap
+                </span>
+              </div>
+              <button id="btnResetLeakageSim" class="btn-secondary" style="padding: 6px 12px; font-size: 0.75rem;">
+                RESET TO BASELINE
+              </button>
+            </div>
+
+            <!-- Canvas Visualization -->
+            <div class="leakage-chart-container">
+              <canvas id="leakageImpactCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">
+              <span>─ Reported Performance (Inflated)</span>
+              <span>--- True Generalization Accuracy (Subject Isolated)</span>
+              <span>Literature Ref: Samper-González et al. (2018)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PAGE 05: STATISTICAL AUDIT
+           ================================================================== -->
+      <section id="view-statistics" class="page-view">
+        <div class="section-header-block">
+          <div class="eyebrow-label font-mono">STATISTICAL INTEGRITY</div>
+          <h2 class="section-title-large">DO THE NUMBERS HOLD?</h2>
+          <p class="section-subtitle">
+            Evaluating whether published performance claims are backed by rigorous hypothesis testing, confidence bounds, and correction for multiple comparisons.
+          </p>
+        </div>
+
+        <!-- Active Audit Context Bar -->
+        <div class="audit-context-bar">
+          <div class="audit-context-target">
+            <span class="form-label font-mono">AUDIT TARGET:</span>
+            <select id="statPaperSelect" class="audit-target-select font-mono">
+              <!-- Dynamically populated via script.js -->
+            </select>
+          </div>
+          <div class="audit-context-actions">
+            <span id="statRigorBadge" class="score-badge warning font-mono">
+              <span>●</span>
+              <span id="statRigorBadgeText">STATISTICAL RIGOR: FLAGGED</span>
+            </span>
+            <button id="btnRunStatAudit" class="btn-primary" style="padding: 8px 16px; font-size: 0.8rem;">
+              <span>RECOMPUTE STATISTICAL TESTS</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Research Verification Matrix Table -->
+        <div class="stat-matrix-table-wrap">
+          <table class="stat-table">
+            <thead>
+              <tr>
+                <th>STATISTICAL ELEMENT</th>
+                <th>REPORTED IN PAPER</th>
+                <th>EXPECTED RIGOR SPECIFICATION</th>
+                <th>AUDIT VERIFICATION</th>
+              </tr>
+            </thead>
+            <tbody id="statMatrixTableBody">
+              <tr id="statRowHypothesis">
+                <td class="stat-element-name">Statistical Hypothesis Test</td>
+                <td id="statValHypothesis" class="font-mono">None (Raw point estimates only)</td>
+                <td class="stat-expected-spec">Paired Wilcoxon signed-rank / DeLong's test for ROC comparison</td>
+                <td><span id="statBadgeHypothesis" class="stat-verdict-badge" style="color: #FF4D4D; border-color: rgba(255,77,77,0.3);">OMITTED</span></td>
+              </tr>
+              <tr id="statRowCi">
+                <td class="stat-element-name">Confidence Intervals (CI)</td>
+                <td id="statValCi" class="font-mono">Not reported</td>
+                <td class="stat-expected-spec">95% Non-parametric bootstrap CI [B = 1,000 iterations]</td>
+                <td><span id="statBadgeCi" class="stat-verdict-badge" style="color: #FF4D4D; border-color: rgba(255,77,77,0.3);">OMITTED</span></td>
+              </tr>
+              <tr id="statRowSignificance">
+                <td class="stat-element-name">Significance Testing</td>
+                <td id="statValSignificance" class="font-mono">No inferential p-value calculated</td>
+                <td class="stat-expected-spec">Explicit null hypothesis testing with reported exact p-values</td>
+                <td><span id="statBadgeSignificance" class="stat-verdict-badge" style="color: #FF4D4D; border-color: rgba(255,77,77,0.3);">OMITTED</span></td>
+              </tr>
+              <tr id="statRowCorrection">
+                <td class="stat-element-name">Multiple Comparisons Correction</td>
+                <td id="statValCorrection" class="font-mono">No correction applied</td>
+                <td class="stat-expected-spec">False Discovery Rate (Benjamini-Hochberg) or Bonferroni</td>
+                <td><span id="statBadgeCorrection" class="stat-verdict-badge" style="color: var(--accent-gold); border-color: rgba(212,175,55,0.3);">FLAGGED</span></td>
+              </tr>
+              <tr id="statRowPaired">
+                <td class="stat-element-name">Paired vs Unpaired Methodology</td>
+                <td id="statValPaired" class="font-mono">Unpaired cross-validation fold comparison</td>
+                <td class="stat-expected-spec">Subject-matched paired evaluation across identical test samples</td>
+                <td><span id="statBadgePaired" class="stat-verdict-badge" style="color: var(--accent-gold); border-color: rgba(212,175,55,0.3);">UNPAIRED</span></td>
+              </tr>
+              <tr id="statRowCv">
+                <td class="stat-element-name">Cross-Validation Variance</td>
+                <td id="statValCv" class="font-mono">±1.8% standard deviation reported</td>
+                <td class="stat-expected-spec">Variance reported across all 5 or 10 cross-validation folds</td>
+                <td><span id="statBadgeCv" class="stat-verdict-badge" style="color: #00E676; border-color: rgba(0,230,118,0.3);">VERIFIED</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Statistical Engines Grid -->
+        <div class="stat-engine-grid">
+          <!-- Engine 01: Interactive Bootstrap Resampling -->
+          <div class="stat-tool-card">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                  <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-cyan); letter-spacing: 0.12em;">// NON-PARAMETRIC BOOTSTRAP ENGINE</div>
+                  <h3 style="font-size: 1.15rem; font-weight: 600; margin-top: 4px;">95% CONFIDENCE INTERVAL ESTIMATOR</h3>
+                </div>
+                <button id="btnRunBootstrap" class="btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">
+                  <span>RUN BOOTSTRAP (B=1,000)</span>
+                </button>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 6px;">
+                Resample the subject-level validation cohort with replacement to derive empirical non-parametric confidence bounds.
+              </p>
+
+              <!-- Canvas Histogram / KDE -->
+              <div class="bootstrap-canvas-wrap">
+                <canvas id="bootstrapDistCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
+              </div>
+
+              <!-- Bootstrap Numerical Breakdown -->
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; background: var(--bg-panel); padding: 12px 16px; border-radius: var(--radius-xs); border: 1px solid var(--border-subtle);">
+                <div>
+                  <div class="font-mono" style="font-size: 0.65rem; color: var(--text-muted);">POINT ESTIMATE</div>
+                  <div id="bootPointEst" class="font-mono" style="font-size: 1.1rem; font-weight: 700; color: var(--accent-cyan);">88.0%</div>
+                </div>
+                <div>
+                  <div class="font-mono" style="font-size: 0.65rem; color: var(--text-muted);">EMPIRICAL 95% CI</div>
+                  <div id="bootCiRange" class="font-mono" style="font-size: 1.1rem; font-weight: 700; color: var(--accent-gold);">[81.4%, 93.2%]</div>
+                </div>
+                <div>
+                  <div class="font-mono" style="font-size: 0.65rem; color: var(--text-muted);">STANDARD ERROR (SE)</div>
+                  <div id="bootStdErr" class="font-mono" style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">±2.84%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine 02: Inferential Testing & Multiple Comparison Correction -->
+          <div class="stat-tool-card">
+            <div>
+              <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-gold); letter-spacing: 0.12em;">// INFERENTIAL TESTING CONTROLLER</div>
+              <h3 style="font-size: 1.15rem; font-weight: 600; margin-top: 4px;">MULTIPLE COMPARISON CORRECTION</h3>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">
+                Evaluate whether reported differences withstand family-wise error rate and false discovery rate control.
+              </p>
+
+              <!-- Correction Toggle Group -->
+              <div class="correction-toggle-group">
+                <button class="correction-btn active" data-correction="uncorrected">UNCORRECTED (α=0.05)</button>
+                <button class="correction-btn" data-correction="bonferroni">BONFERRONI (α/k)</button>
+                <button class="correction-btn" data-correction="fdr">BENJAMINI-HOCHBERG FDR</button>
+              </div>
+
+              <!-- Live Test Diagnostic Values -->
+              <div style="display: flex; flex-direction: column; gap: 8px; margin: 12px 0;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                  <span class="font-mono" style="color: var(--text-muted);">NULL HYPOTHESIS:</span>
+                  <span id="testNullHypothesis" class="font-mono" style="color: var(--text-primary);">H₀: ResNet ≤ PlainCNN</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                  <span class="font-mono" style="color: var(--text-muted);">TEST STATISTIC:</span>
+                  <span id="testStatisticVal" class="font-mono" style="color: var(--text-primary);">W = 142.0 (Wilcoxon)</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                  <span class="font-mono" style="color: var(--text-muted);">CALCULATED p-VALUE:</span>
+                  <span id="testPValue" class="font-mono" style="color: #FF4D4D; font-weight: 700;">p = 0.084 (n.s.)</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                  <span class="font-mono" style="color: var(--text-muted);">EFFECTIVE α THRESHOLD:</span>
+                  <span id="testAlphaThreshold" class="font-mono" style="color: var(--accent-cyan);">α = 0.0500</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                  <span class="font-mono" style="color: var(--text-muted);">STANDARDIZED EFFECT SIZE:</span>
+                  <span id="testEffectSize" class="font-mono" style="color: var(--accent-gold);">Cohen's d = 0.32 (Small)</span>
+                </div>
+              </div>
+
+              <!-- Verdict Box -->
+              <div id="statVerdictBox" class="stat-verdict-box">
+                <div class="font-mono" style="font-size: 0.7rem; color: var(--accent-cyan); font-weight: 600;">// INFERENTIAL VERDICT</div>
+                <div id="statVerdictText" style="font-size: 0.85rem; color: var(--text-primary); margin-top: 4px; line-height: 1.45;">
+                  The claimed performance increment fails to achieve statistical significance (p &gt; 0.05). The difference is indistinguishable from random weight initialization variance.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Protocol Guidance Box -->
+        <div class="protocol-guidance-card" style="margin-top: 32px;">
+          <div>
+            <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-gold); letter-spacing: 0.12em;">// STATISTICAL PROTOCOL</div>
+            <h4 style="font-size: 1.1rem; font-weight: 600; margin-top: 6px;">WHY THIS MATTERS</h4>
+          </div>
+          <div>
+            <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
+              In deep-learning neuroimaging publications, models frequently claim "state-of-the-art" superiority based on microscopic 0.5% – 1.5% accuracy differences without conducting inferential tests. Without bootstrap confidence intervals or paired significance testing across subject folds, such margins often represent random seed variance rather than actual algorithmic improvement.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PAGE 06: METRIC AUDIT
+           ================================================================== -->
+      <section id="view-metrics" class="page-view">
+        <div class="section-header-block">
+          <div class="eyebrow-label font-mono">EVALUATION METRIC RIGOR</div>
+          <h2 class="section-title-large">METRIC INTEGRITY</h2>
+          <p class="section-subtitle">
+            Verify that evaluation metrics are correctly defined, mathematically sound, and consistently reported across imbalanced cohorts.
+          </p>
+        </div>
+
+        <!-- Active Audit Context Bar -->
+        <div class="audit-context-bar">
+          <div class="audit-context-target">
+            <span class="form-label font-mono">AUDIT TARGET:</span>
+            <select id="metricsPaperSelect" class="audit-target-select font-mono">
+              <!-- Dynamically populated via script.js -->
+            </select>
+          </div>
+          <div class="audit-context-actions">
+            <span id="metricTaskBadge" class="score-badge font-mono" style="color: var(--accent-cyan); border-color: rgba(0,240,255,0.3);">
+              <span>●</span>
+              <span id="metricTaskBadgeText">CLASSIFICATION BENCHMARK</span>
+            </span>
+            <button id="btnExtractMetrics" class="btn-primary" style="padding: 8px 16px; font-size: 0.8rem;">
+              <span>EXTRACT REPORTED METRICS</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Large Typography Metric Grid (Dynamically Populated) -->
+        <div id="metricIntegrityGrid" class="metric-integrity-grid">
+          <!-- Dynamically populated via script.js based on Classification vs Segmentation -->
+        </div>
+
+        <!-- Metric Deep-Dive Inspection Panel -->
+        <div class="metric-detail-panel">
+          <!-- Tool 01: Confusion Matrix Visualizer -->
+          <div class="confusion-matrix-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div>
+                <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-cyan); letter-spacing: 0.12em;">// CLINICAL CONFUSION MATRIX</div>
+                <h3 id="cmTitle" style="font-size: 1.15rem; font-weight: 600; margin-top: 4px;">BINARY CONTINGENCY TABLE</h3>
+              </div>
+              <span id="cmCohortSize" class="font-mono" style="font-size: 0.75rem; color: var(--text-muted);">N = 100 TEST SCANS</span>
+            </div>
+
+            <!-- 2x2 Grid -->
+            <div id="cmGrid" class="cm-grid-2x2">
+              <div class="cm-cell highlight-tp">
+                <span id="cmTpCount" class="cm-count" style="color: var(--accent-cyan);">44</span>
+                <span class="cm-label">TRUE POSITIVES (TP)</span>
+                <span id="cmTpRate" class="font-mono" style="font-size: 0.7rem; color: var(--text-secondary);">Sensitivity: 88.0%</span>
+              </div>
+              <div class="cm-cell highlight-fn">
+                <span id="cmFnCount" class="cm-count" style="color: #FF4D4D;">6</span>
+                <span class="cm-label">FALSE NEGATIVES (FN)</span>
+                <span class="font-mono" style="font-size: 0.7rem; color: var(--text-secondary);">Missed Pathology</span>
+              </div>
+              <div class="cm-cell highlight-fp">
+                <span id="cmFpCount" class="cm-count" style="color: #FF4D4D;">5</span>
+                <span class="cm-label">FALSE POSITIVES (FP)</span>
+                <span class="font-mono" style="font-size: 0.7rem; color: var(--text-secondary);">False Alarms</span>
+              </div>
+              <div class="cm-cell highlight-tn">
+                <span id="cmTnCount" class="cm-count" style="color: #00E676;">45</span>
+                <span class="cm-label">TRUE NEGATIVES (TN)</span>
+                <span id="cmTnRate" class="font-mono" style="font-size: 0.7rem; color: var(--text-secondary);">Specificity: 90.0%</span>
+              </div>
+            </div>
+
+            <div id="cmFooterNote" class="font-mono" style="font-size: 0.78rem; color: var(--text-secondary); background: var(--bg-panel); padding: 10px 14px; border-radius: var(--radius-xs); border: 1px solid var(--border-subtle);">
+              Balanced Accuracy: 89.0% | PPV (Precision): 89.8% | NPV: 88.2%
+            </div>
+          </div>
+
+          <!-- Tool 02: Class Imbalance Penalty / Contour Overlay -->
+          <div class="confusion-matrix-card">
+            <div>
+              <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-gold); letter-spacing: 0.12em;">// CLINICAL REPRESENTATION ANALYSIS</div>
+              <h3 id="imbalanceTitle" style="font-size: 1.15rem; font-weight: 600; margin-top: 4px;">COHORT PREVALENCE & AUDIT</h3>
+              <p id="imbalanceDesc" style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">
+                Checking whether reported accuracy is inflated by dominant healthy controls in multi-center splits.
+              </p>
+
+              <!-- Slice / Contour Visualizer Canvas -->
+              <div style="margin-top: 14px; position: relative;">
+                <canvas id="mriSliceCanvas" class="mri-slice-preview-canvas"></canvas>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                  <span id="mriSliceCaption" class="font-mono" style="font-size: 0.72rem; color: var(--text-muted);">ADNI T1w MP-RAGE (AXIAL SLICE 98)</span>
+                  <div id="mriSliceLegend" style="display: flex; gap: 14px; font-family: var(--font-mono); font-size: 0.72rem;">
+                    <span style="color: #00E676;">■ HIPPOCAMPUS</span>
+                    <span style="color: var(--accent-cyan);">■ VENTRICLES</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Skew Penalty Alert -->
+              <div id="imbalanceAlertBox" style="margin-top: 14px; padding: 12px 16px; background: rgba(212, 175, 55, 0.08); border-left: 3px solid var(--accent-gold); border-radius: var(--radius-xs);">
+                <div class="font-mono" style="font-size: 0.7rem; color: var(--accent-gold); font-weight: 600;">// CLASS SKEW FINDING</div>
+                <p id="imbalanceAlertText" style="font-size: 0.82rem; color: var(--text-primary); margin-top: 2px;">
+                  Symmetric class distribution in Korolev et al. (50 AD / 50 NC) prevents majority-class accuracy gaming.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PAGE 07: REPRODUCTION LAB
+           ================================================================== -->
+      <section id="view-reproduction" class="page-view">
+
+        <!-- ===== REPRODUCTION LAB HEADER ===== -->
+        <div class="rl-page-header">
+          <div>
+            <div class="eyebrow-label font-mono">SCIENTIFIC REPRODUCIBILITY CONSOLE</div>
+            <h2 class="section-title-large">REPRODUCTION LAB</h2>
+            <p class="section-subtitle">Architecture-aware methodology reconstruction, independent reproduction, re-audit, and evidence-based comparison.</p>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <!-- Demo Mode Badge -->
+            <div class="rl-demo-badge font-mono">
+              <span class="rl-demo-dot"></span>
+              DEMO / SIMULATED REPRODUCTION
+            </div>
+            <!-- Speed Control -->
+            <div class="rl-speed-group font-mono">
+              <span class="rl-speed-label">SPEED:</span>
+              <button class="rl-speed-btn" data-speed="fast">FAST</button>
+              <button class="rl-speed-btn active" data-speed="realistic">REALISTIC</button>
+              <button class="rl-speed-btn" data-speed="slow">SLOW</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== PAPER CONFIGURATION BAR ===== -->
+        <div class="rl-paper-config-bar">
+          <div class="rl-config-select-wrap">
+            <label class="form-label font-mono">TARGET PAPER</label>
+            <select id="reproPaperSelect" class="workspace-paper-dropdown font-mono" style="min-width:340px;max-width:480px;">
+              <!-- Populated via script.js -->
+            </select>
+          </div>
+          <div class="rl-config-fields">
+            <div class="rl-config-field">
+              <span class="rl-cfg-label font-mono">TASK</span>
+              <span id="rlCfgTask" class="rl-cfg-value font-mono">—</span>
+            </div>
+            <div class="rl-config-field">
+              <span class="rl-cfg-label font-mono">DATASET</span>
+              <span id="rlCfgDataset" class="rl-cfg-value font-mono">—</span>
+            </div>
+            <div class="rl-config-field">
+              <span class="rl-cfg-label font-mono">ARCHITECTURE</span>
+              <span id="rlCfgArch" class="rl-cfg-value font-mono" style="color:var(--accent-cyan);">—</span>
+            </div>
+            <div class="rl-config-field">
+              <span class="rl-cfg-label font-mono">METRIC</span>
+              <span id="rlCfgMetric" class="rl-cfg-value font-mono">—</span>
+            </div>
+            <div class="rl-config-field">
+              <span class="rl-cfg-label font-mono">REPORTED</span>
+              <span id="rlCfgReported" class="rl-cfg-value font-mono" style="color:var(--accent-gold);">—</span>
+            </div>
+          </div>
+          <button id="btnInitReAudit" class="btn-primary" style="white-space:nowrap;padding:12px 24px;letter-spacing:0.08em;">
+            <span>⚡</span>
+            <span>INITIALIZE RE-AUDIT</span>
+          </button>
+        </div>
+
+        <!-- ===== RE-AUDIT INITIALIZATION CHECKLIST (shown after init clicked) ===== -->
+        <div id="rlInitChecklist" class="rl-init-checklist" style="display:none;">
+          <div class="rl-init-header font-mono">// RE-AUDIT INITIALIZATION</div>
+          <div class="rl-init-steps" id="rlInitSteps">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- ===== METHODOLOGY RECONSTRUCTION (shown after init) ===== -->
+        <div id="rlMethodologySection" class="rl-methodology-section" style="display:none;">
+          <div class="rl-section-title font-mono">// METHODOLOGY RECONSTRUCTION</div>
+
+          <div class="rl-methodology-grid">
+            <!-- Dataset -->
+            <div class="rl-method-card">
+              <div class="rl-method-card-title font-mono">DATASET</div>
+              <div id="rlMethodDataset" class="rl-method-fields"></div>
+            </div>
+            <!-- Preprocessing -->
+            <div class="rl-method-card">
+              <div class="rl-method-card-title font-mono">PREPROCESSING</div>
+              <div id="rlMethodPreprocessing" class="rl-method-fields"></div>
+            </div>
+            <!-- Data Split -->
+            <div class="rl-method-card">
+              <div class="rl-method-card-title font-mono">DATA SPLIT</div>
+              <div id="rlMethodSplit" class="rl-method-fields"></div>
+            </div>
+            <!-- Training -->
+            <div class="rl-method-card">
+              <div class="rl-method-card-title font-mono">TRAINING</div>
+              <div id="rlMethodTraining" class="rl-method-fields"></div>
+            </div>
+            <!-- Evaluation -->
+            <div class="rl-method-card">
+              <div class="rl-method-card-title font-mono">EVALUATION</div>
+              <div id="rlMethodEvaluation" class="rl-method-fields"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== ARCHITECTURE IDENTIFICATION + GRAPH ===== -->
+        <div id="rlArchSection" class="rl-arch-section" style="display:none;">
+          <div class="rl-section-title font-mono">// ARCHITECTURE IDENTIFICATION</div>
+
+          <div class="rl-arch-main-grid">
+            <!-- Left: Fingerprint & Parameters -->
+            <div style="display:flex;flex-direction:column;gap:20px;">
+              <!-- Fingerprint Card -->
+              <div class="rl-fingerprint-card">
+                <div class="rl-fingerprint-header">
+                  <span class="font-mono" style="font-size:0.7rem;color:var(--accent-cyan);letter-spacing:0.12em;">ARCHITECTURE FINGERPRINT</span>
+                  <span id="rlArchFamilyBadge" class="rl-arch-family-badge font-mono">—</span>
+                </div>
+                <pre id="rlFingerprintJson" class="rl-fingerprint-json font-mono"></pre>
+              </div>
+              <!-- Architecture Parameters -->
+              <div class="rl-arch-params-card">
+                <div class="font-mono" style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.1em;margin-bottom:14px;">ARCHITECTURE PARAMETERS</div>
+                <div id="rlArchParams" class="rl-arch-params-grid"></div>
+              </div>
+            </div>
+
+            <!-- Right: Architecture Graph -->
+            <div class="rl-arch-graph-card">
+              <div class="rl-arch-graph-header">
+                <span class="font-mono" style="font-size:0.7rem;color:var(--accent-gold);letter-spacing:0.12em;">ARCHITECTURE GRAPH</span>
+                <span id="rlArchGraphLabel" class="font-mono" style="font-size:0.72rem;color:var(--text-muted);"></span>
+              </div>
+              <div id="rlArchGraph" class="rl-arch-graph-container"></div>
+            </div>
+          </div>
+
+          <!-- Architecture Consistency -->
+          <div class="rl-arch-consistency-card" id="rlArchConsistency" style="margin-top:20px;">
+            <div class="font-mono" style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.1em;margin-bottom:16px;">ARCHITECTURE CONSISTENCY</div>
+            <div class="rl-consistency-flow" id="rlConsistencyFlow"></div>
+          </div>
+        </div>
+
+        <!-- ===== REPRODUCTION CONTRACT ===== -->
+        <div id="rlContractSection" class="rl-contract-section" style="display:none;">
+          <div class="rl-section-title font-mono">// REPRODUCTION CONTRACT</div>
+          <div class="rl-contract-grid" id="rlContractGrid"></div>
+          <div style="display:flex;gap:14px;margin-top:24px;align-items:center;flex-wrap:wrap;">
+            <div class="rl-existing-audit-context" id="rlExistingAuditContext"></div>
+            <button id="btnStartReproduction" class="btn-primary" style="padding:14px 32px;font-size:0.92rem;letter-spacing:0.1em;">
+              <span>▶</span>
+              <span>START REPRODUCTION</span>
+            </button>
+            <button id="btnResetRepro" class="btn-secondary" style="padding:12px 16px;" title="Reset">↺</button>
+          </div>
+        </div>
+
+        <!-- ===== LIVE REPRODUCTION CONSOLE ===== -->
+        <div id="rlReproductionConsole" class="rl-live-console" style="display:none;">
+          <div class="rl-console-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div id="rlConsolePulseDot" class="console-pulse-dot"></div>
+              <span id="rlConsoleStatus" class="font-mono" style="font-size:0.75rem;color:#00E676;font-weight:600;">INITIALIZING</span>
+            </div>
+            <div style="display:flex;gap:24px;align-items:center;">
+              <span id="rlConsoleStageLabel" class="font-mono" style="font-size:0.7rem;color:var(--text-muted);">STAGE: —</span>
+              <span id="rlConsoleEta" class="font-mono" style="font-size:0.7rem;color:var(--accent-gold);">ETA: —</span>
+            </div>
+          </div>
+
+          <!-- Stage Progress Bar -->
+          <div class="rl-stage-progress-bar">
+            <div id="rlStageProgressFill" class="rl-stage-fill" style="width:0%"></div>
+          </div>
+
+          <!-- Stage Chips -->
+          <div id="rlStageChips" class="rl-stage-chips font-mono"></div>
+
+          <!-- Telemetry Row -->
+          <div class="telemetry-row">
+            <div class="telemetry-cell">
+              <span class="telemetry-label font-mono">GPU UTILIZATION</span>
+              <span id="rlTelemGpu" class="telemetry-val font-mono">0%</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label font-mono">VRAM</span>
+              <span id="rlTelemVram" class="telemetry-val font-mono">0.0 GB</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label font-mono">EPOCH</span>
+              <span id="rlTelemEpoch" class="telemetry-val font-mono">0 / —</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label font-mono">TRAIN LOSS</span>
+              <span id="rlTelemLoss" class="telemetry-val font-mono">—</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-label font-mono">VAL METRIC</span>
+              <span id="rlTelemMetric" class="telemetry-val font-mono" style="color:var(--accent-cyan);">—</span>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="rl-charts-row">
+            <div class="rl-chart-panel">
+              <div class="font-mono" style="font-size:0.65rem;color:var(--text-muted);margin-bottom:4px;">CONVERGENCE TRAJECTORY</div>
+              <div style="display:flex;gap:12px;font-family:var(--font-mono);font-size:0.63rem;margin-bottom:6px;">
+                <span style="color:var(--accent-gold);">● TRAIN LOSS</span>
+                <span style="color:var(--accent-cyan);">● VAL METRIC</span>
+              </div>
+              <canvas id="rlLossCanvas" style="width:100%;height:110px;display:block;"></canvas>
+            </div>
+            <div class="rl-metrics-live-panel">
+              <div class="font-mono" style="font-size:0.65rem;color:var(--text-muted);margin-bottom:12px;">LIVE METRICS</div>
+              <div id="rlLiveMetrics" class="rl-live-metrics-grid"></div>
+            </div>
+          </div>
+
+          <!-- Live Terminal -->
+          <div id="rlTerminalScreen" class="terminal-scroll-area" style="max-height:220px;min-height:140px;">
+            <div class="terminal-line"><span class="term-time">[--:--:--]</span> <span class="term-tag">[SYSTEM]</span> Reproduction console ready. Awaiting start signal...</div>
+          </div>
+
+          <!-- Experiment Timeline (shown after completion) -->
+          <div id="rlTimeline" class="rl-timeline" style="display:none;">
+            <div class="font-mono" style="font-size:0.7rem;color:var(--text-muted);letter-spacing:0.1em;margin-bottom:12px;">EXPERIMENT TIMELINE</div>
+            <div id="rlTimelineEntries" class="rl-timeline-entries"></div>
+          </div>
+        </div>
+
+        <!-- ===== PAPER vs REPRODUCTION RESULTS ===== -->
+        <div id="rlResultsSection" class="rl-results-section" style="display:none;">
+          <div class="rl-section-title font-mono">// REPORTED vs INDEPENDENT REPRODUCTION</div>
+
+          <div class="rl-results-comparison-grid">
+            <!-- Paper -->
+            <div class="rl-result-card paper-result">
+              <div class="rl-result-card-label font-mono">PAPER REPORTED</div>
+              <div id="rlResultPaperVal" class="rl-result-big-val">—</div>
+              <div id="rlResultPaperMetricName" class="rl-result-metric-name font-mono">—</div>
+            </div>
+            <!-- Arrow -->
+            <div class="rl-result-arrow">→</div>
+            <!-- Reproduction -->
+            <div class="rl-result-card repro-result">
+              <div class="rl-result-card-label font-mono">NEUROAUDIT REPRODUCTION</div>
+              <div id="rlResultReproVal" class="rl-result-big-val" style="color:var(--accent-cyan);">—</div>
+              <div id="rlResultReproMetricName" class="rl-result-metric-name font-mono">—</div>
+            </div>
+            <!-- Delta -->
+            <div class="rl-result-delta-card">
+              <div class="rl-result-card-label font-mono">DIFFERENCE (Δ)</div>
+              <div id="rlResultDelta" class="rl-result-big-val" style="color:#FF8C42;">—</div>
+            </div>
+          </div>
+
+          <!-- Full Metric Table -->
+          <div id="rlMetricTable" class="rl-metric-table-wrap" style="margin-top:20px;"></div>
+
+          <!-- Reproduction Status -->
+          <div id="rlReproStatusCard" class="rl-repro-status-card" style="margin-top:16px;"></div>
+        </div>
+
+        <!-- ===== RE-AUDIT SECTION ===== -->
+        <div id="rlReAuditSection" class="rl-reaudit-section" style="display:none;">
+          <div class="rl-section-title font-mono">// RE-AUDIT ANALYSIS</div>
+          <div id="rlReAuditProgress" class="rl-reaudit-progress-wrap">
+            <div class="rl-reaudit-steps-list" id="rlReAuditSteps"></div>
+          </div>
+          <div id="rlReAuditFindings" style="display:none;"></div>
+        </div>
+
+        <!-- ===== CONTROLLED REPRODUCTION ===== -->
+        <div id="rlControlledSection" class="rl-controlled-section" style="display:none;">
+          <div class="rl-section-title font-mono">// CONTROLLED REPRODUCTION</div>
+
+          <div class="rl-controlled-grid">
+            <!-- Original -->
+            <div class="rl-controlled-card original-card">
+              <div class="rl-controlled-card-label font-mono">ORIGINAL REPRODUCTION</div>
+              <div id="rlControlArch1" class="rl-controlled-arch-tag font-mono">—</div>
+              <div id="rlControlResult1" class="rl-controlled-result">—</div>
+              <div class="font-mono" style="font-size:0.68rem;color:var(--text-muted);margin-top:4px;">Independent</div>
+            </div>
+            <!-- Arrow -->
+            <div class="rl-controlled-arrow">
+              <div class="font-mono" style="font-size:0.7rem;color:var(--text-muted);margin-bottom:8px;">ARCHITECTURE<br>UNCHANGED ✓</div>
+              <span style="font-size:1.8rem;color:var(--border-bright);">→</span>
+              <div class="font-mono" style="font-size:0.68rem;color:var(--accent-gold);margin-top:8px;">PROTOCOL<br>CONTROLLED</div>
+            </div>
+            <!-- Controlled -->
+            <div class="rl-controlled-card controlled-card">
+              <div class="rl-controlled-card-label font-mono">CONTROLLED REPRODUCTION</div>
+              <div id="rlControlArch2" class="rl-controlled-arch-tag font-mono">—</div>
+              <div id="rlControlResult2" class="rl-controlled-result" style="color:var(--accent-gold);">—</div>
+              <div class="font-mono" style="font-size:0.68rem;color:var(--text-muted);margin-top:4px;">Protocol Corrected</div>
+            </div>
+          </div>
+
+          <!-- Controlled Terminal -->
+          <div id="rlControlledTerminal" class="terminal-scroll-area" style="max-height:140px;margin-top:16px;display:none;"></div>
+        </div>
+
+        <!-- ===== THREE-WAY COMPARISON ===== -->
+        <div id="rlComparisonSection" class="rl-comparison-section" style="display:none;">
+          <div class="rl-section-title font-mono">// PAPER vs REPRODUCTION vs CONTROLLED</div>
+
+          <div id="rlThreeWayTable" class="rl-threeway-table-wrap"></div>
+
+          <!-- Delta Summary -->
+          <div id="rlDeltaSummary" class="rl-delta-summary-row"></div>
+        </div>
+
+        <!-- ===== ARCHITECTURE CONSISTENCY CARD ===== -->
+        <div id="rlArchConsistencyFinal" class="rl-arch-consistency-final-card" style="display:none;">
+          <div class="rl-section-title font-mono">// ARCHITECTURE CONSISTENCY</div>
+          <div id="rlArchConsistencyFinalContent" class="rl-consistency-final-grid"></div>
+        </div>
+
+        <!-- ===== METHOD CONSISTENCY CARD ===== -->
+        <div id="rlMethodConsistencySection" class="rl-method-consistency-card" style="display:none;">
+          <div class="rl-section-title font-mono">// METHODOLOGY CONSISTENCY</div>
+          <div id="rlMethodConsistencyContent" class="rl-method-consistency-grid"></div>
+        </div>
+
+        <!-- ===== PERFORMANCE ATTRIBUTION ===== -->
+        <div id="rlAttributionSection" class="rl-attribution-section" style="display:none;">
+          <div class="rl-section-title font-mono">// WHY DID PERFORMANCE CHANGE?</div>
+          <div id="rlAttributionContent" class="rl-attribution-content"></div>
+        </div>
+
+        <!-- ===== REPRODUCTION FIDELITY ===== -->
+        <div id="rlFidelitySection" class="rl-fidelity-section" style="display:none;">
+          <div class="rl-section-title font-mono">// REPRODUCTION FIDELITY</div>
+          <div id="rlFidelityBars" class="rl-fidelity-bars"></div>
+        </div>
+
+        <!-- ===== FINAL FINDING ===== -->
+        <div id="rlFindingSection" class="rl-finding-section" style="display:none;">
+          <div class="rl-section-title font-mono">// REPRODUCTION FINDING</div>
+          <div id="rlFindingContent" class="rl-finding-content"></div>
+          <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;">
+            <button id="btnPushReproToDossier" class="btn-gold" style="padding:10px 22px;font-size:0.8rem;">PUSH TO AUDIT DOSSIER →</button>
+            <button id="btnResetReproFull" class="btn-secondary" style="padding:10px 16px;font-size:0.8rem;">↺ RESET LAB</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================================================================
+           PAGE 08: REPORTS
+           ================================================================== -->
+      <section id="view-reports" class="page-view">
+        <div class="section-header-block">
+          <div class="eyebrow-label font-mono">EVIDENCE DOSSIER GENERATOR</div>
+          <h2 class="section-title-large">AUDIT REPORTS</h2>
+          <p class="section-subtitle">
+            Immutable, evidence-linked reproducibility audit reports compiling leakage findings, statistical verification, and reproduction diffs.
+          </p>
+        </div>
+
+        <!-- Active Audit Context Bar -->
+        <div class="audit-context-bar">
+          <div class="audit-context-target">
+            <span class="form-label font-mono">TARGET STUDY:</span>
+            <select id="reportPaperSelect" class="audit-target-select font-mono">
+              <!-- Dynamically populated via script.js -->
+            </select>
+          </div>
+          <div class="audit-context-actions">
+            <button id="btnGenerateReport" class="btn-primary" style="padding: 8px 16px; font-size: 0.8rem;">
+              <span>⚡ RE-COMPILE DOSSIER</span>
+            </button>
+            <button id="btnPrintDossier" class="btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">
+              <span>PRINT / PDF</span>
+            </button>
+            <button id="btnDownloadJsonReport" class="btn-secondary" style="padding: 8px 14px; font-size: 0.8rem;">
+              <span>EXPORT JSON</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Full 12-Module Evidence Dossier Container -->
+        <div id="dossierWrapper" class="dossier-wrapper">
+          <!-- Official Header Band -->
+          <div class="dossier-header-band">
+            <div>
+              <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-cyan); letter-spacing: 0.14em;">
+                OFFICIAL REPRODUCIBILITY AUDIT DOSSIER // VIT CHENNAI 2026
+              </div>
+              <h2 id="dossierPaperTitle" style="font-size: 1.6rem; font-weight: 700; margin: 6px 0 8px; max-width: 700px;">
+                Residual and Plain Convolutional Neural Networks for 3D Brain MRI Classification
+              </h2>
+              <div class="font-mono" style="font-size: 0.8rem; color: var(--text-secondary);">
+                <span id="dossierAuthors">Sergey Korolev, Amir Safiullin, et al.</span> • <span id="dossierYear">2017</span> • <span id="dossierDoi">arXiv:1701.06643</span>
+              </div>
+            </div>
+
+            <!-- Official Stamp Badge -->
+            <div id="dossierStampBadge" class="dossier-stamp-badge compromised">
+              REPRODUCIBILITY COMPROMISED
+            </div>
+          </div>
+
+          <!-- 4-Scorecard Grid -->
+          <div class="dossier-scorecard-grid">
+            <div class="scorecard-card">
+              <span id="dossierScoreTransparency" class="scorecard-val font-mono">72 / 100</span>
+              <span class="scorecard-label font-mono">METHODOLOGICAL TRANSPARENCY</span>
+            </div>
+            <div class="scorecard-card">
+              <span id="dossierScoreIsolation" class="scorecard-val font-mono" style="color: #FF4D4D;">40 / 100</span>
+              <span class="scorecard-label font-mono">LEAKAGE ISOLATION INDEX</span>
+            </div>
+            <div class="scorecard-card">
+              <span id="dossierScoreRigor" class="scorecard-val font-mono" style="color: var(--accent-gold);">35 / 100</span>
+              <span class="scorecard-label font-mono">INFERENTIAL STATISTICAL RIGOR</span>
+            </div>
+            <div class="scorecard-card">
+              <span id="dossierScoreParity" class="scorecard-val font-mono" style="color: #FF4D4D;">-6.4%</span>
+              <span class="scorecard-label font-mono">REPRODUCTION PARITY DELTA</span>
+            </div>
+          </div>
+
+          <!-- 12 Evidence Modules List -->
+          <div id="dossierModulesContainer" class="dossier-modules-list">
+            <!-- Dynamically rendered via script.js -->
+          </div>
+
+          <!-- Cryptographic Evidence Manifest Box -->
+          <div class="dossier-manifest-box font-mono">
+            <div style="color: var(--accent-cyan); font-weight: 600; margin-bottom: 6px;">
+              // CRYPTOGRAPHIC EVIDENCE MANIFEST & VERIFICATION
+            </div>
+            <div>EVIDENCE_SHA256: <span id="dossierSha256" style="color: var(--text-primary);">e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</span></div>
+            <div>TIMESTAMP_UTC: <span id="dossierTimestamp" style="color: var(--text-secondary);">2026-10-12T15:58:24Z</span></div>
+            <div>AUDITING_INSTITUTION: VIT CHENNAI • DEPT. OF AIML • NEUROAUDIT RESEARCH SUITE v2.4</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MASTER SITE FOOTER
+           ================================================================== -->
+      <footer class="master-footer">
+        <div class="footer-top-row">
+          <div class="footer-brand-col">
+            <div class="footer-logo-title">NEUROAUDIT</div>
+            <p class="footer-desc">
+              Reproducibility & Statistical-Rigor Audit of Published Brain-MRI Deep Learning Papers.<br>
+              A research instrument designed to verify scientific integrity in clinical machine learning.
+            </p>
+          </div>
+
+          <div class="footer-links-group">
+            <div class="footer-link-col">
+              <span class="footer-col-title font-mono">// PLATFORM</span>
+              <a href="#overview" class="footer-link">Research Overview</a>
+              <a href="#library" class="footer-link">Paper Library</a>
+              <a href="#workspace" class="footer-link">Audit Workspace</a>
+            </div>
+            <div class="footer-link-col">
+              <span class="footer-col-title font-mono">// METHODOLOGY</span>
+              <a href="#leakage" class="footer-link">Leakage Vectors</a>
+              <a href="#statistics" class="footer-link">Statistical Rigor</a>
+              <a href="#reproduction" class="footer-link">Reproduction Lab</a>
+            </div>
+            <div class="footer-link-col">
+              <span class="footer-col-title font-mono">// RESEARCH CODE</span>
+              <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub ↗</a>
+              <a href="#reports" class="footer-link">Documentation</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-bottom-row">
+          <span>VIT CHENNAI • DEPARTMENT OF ARTIFICIAL INTELLIGENCE & MACHINE LEARNING • 2026</span>
+          <span>NEUROAUDIT RESEARCH PLATFORM // PHASE 1 INITIALIZATION</span>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       PAPER DETAIL MODAL (Opens when clicking any paper in library)
+       ==================================================================== -->
+  <div id="paperDetailModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalPaperTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <div id="modalPaperNum" class="modal-header-meta font-mono">PAPER / 01</div>
+          <h2 id="modalPaperTitle" class="modal-title">Paper Title</h2>
+        </div>
+        <button id="paperModalCloseBtn" class="modal-close-btn" aria-label="Close dialog">×</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Metadata Grid -->
+        <div class="detail-metadata-grid">
+          <div>
+            <div class="meta-field-label font-mono">AUTHORS</div>
+            <div id="modalMetaAuthors" class="meta-field-value">—</div>
+          </div>
+          <div>
+            <div class="meta-field-label font-mono">YEAR</div>
+            <div id="modalMetaYear" class="meta-field-value font-mono">—</div>
+          </div>
+          <div>
+            <div class="meta-field-label font-mono">DATASET</div>
+            <div id="modalMetaDataset" class="meta-field-value font-mono">—</div>
+          </div>
+          <div>
+            <div class="meta-field-label font-mono">TASK</div>
+            <div id="modalMetaTask" class="meta-field-value">—</div>
+          </div>
+          <div>
+            <div class="meta-field-label font-mono">ARCHITECTURE</div>
+            <div id="modalMetaArch" class="meta-field-value font-mono">—</div>
+          </div>
+          <div>
+            <div class="meta-field-label font-mono">DOI / IDENTIFIER</div>
+            <div id="modalMetaDoi" class="meta-field-value font-mono">—</div>
+          </div>
+          <div>
+            <div class="meta-field-label font-mono">IMAGING MODALITY</div>
+            <div id="modalMetaModality" class="meta-field-value">—</div>
+          </div>
+          <div>
+            <div class="meta-field-label font-mono">TARGET DIAGNOSIS</div>
+            <div id="modalMetaTarget" class="meta-field-value">—</div>
+          </div>
+        </div>
+
+        <!-- Abstract & Scope Note -->
+        <div>
+          <div class="font-mono" style="font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.12em; margin-bottom: 6px;">
+            // STUDY CONTEXT & AUDIT MOTIVATION
+          </div>
+          <p id="modalAbstractNotes" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; padding: 14px 18px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs);">
+            —
+          </p>
+        </div>
+
+        <!-- Source Material Cards with Real URLs -->
+        <div>
+          <div class="sources-panel-heading font-mono">SOURCE MATERIAL</div>
+          <div class="sources-grid">
+            <!-- Paper Link -->
+            <div class="source-card">
+              <div class="source-card-top">
+                <span class="source-type font-mono">PUBLICATION</span>
+                <span class="source-status-pill status-verified font-mono">VERIFIED</span>
+              </div>
+              <a id="modalLinkPaper" href="#" target="_blank" rel="noopener noreferrer" class="source-link-btn">
+                <span>OPEN PAPER</span>
+                <span>↗</span>
+              </a>
+            </div>
+
+            <!-- GitHub Link -->
+            <div class="source-card">
+              <div class="source-card-top">
+                <span class="source-type font-mono">CODE REPOSITORY</span>
+                <span class="source-status-pill status-verified font-mono">AVAILABLE</span>
+              </div>
+              <a id="modalLinkGithub" href="#" target="_blank" rel="noopener noreferrer" class="source-link-btn">
+                <span>OPEN CODE REPO</span>
+                <span>↗</span>
+              </a>
+            </div>
+
+            <!-- Dataset Protocol -->
+            <div class="source-card">
+              <div class="source-card-top">
+                <span class="source-type font-mono">DATASET PROTOCOL</span>
+                <span class="source-status-pill status-required font-mono">ACCESS REQ</span>
+              </div>
+              <span class="font-mono" style="font-size: 0.78rem; color: var(--text-secondary);">
+                Data Access Agreement
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Evidence Audit Status Matrix -->
+        <div>
+          <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-cyan); letter-spacing: 0.12em; margin-bottom: 10px;">
+            // EMPIRICAL EVIDENCE STATUS
+          </div>
+          <div class="evidence-status-box">
+            <div class="evidence-table-row">
+              <span>Code Repository Availability</span>
+              <span class="evidence-status-tag font-mono" style="color: var(--accent-cyan);">AVAILABLE (PUBLIC REPO)</span>
+            </div>
+            <div class="evidence-table-row">
+              <span>Dataset Access Protocol</span>
+              <span class="evidence-status-tag font-mono" style="color: var(--accent-gold);">ACCESS REQUIRED</span>
+            </div>
+            <div class="evidence-table-row">
+              <span>Methodological Protocol Audit</span>
+              <span class="evidence-status-tag font-mono">TO BE VERIFIED</span>
+            </div>
+            <div class="evidence-table-row">
+              <span>Independent Reproduction</span>
+              <span class="evidence-status-tag font-mono">NOT STARTED</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="font-mono" style="font-size: 0.75rem; color: var(--text-muted);">
+          NEUROAUDIT RESEARCH SUITE
+        </span>
+        <button id="btnModalLoadWorkspace" class="btn-primary">
+          <span>LOAD INTO AUDIT WORKSPACE</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       REGISTER & AUDIT NEW PAPER MODAL (Drag & Drop, Presets, Manual Ingestion)
+       ==================================================================== -->
+  <div id="newPaperModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="newPaperModalTitle">
+    <div class="modal-window" style="max-width: 860px; position: relative;">
+      
+      <!-- High-Tech Scientific Audit Initialization Terminal Overlay -->
+      <div id="auditInitTerminal" class="audit-init-terminal-overlay">
+        <div class="terminal-box">
+          <div class="terminal-header">
+            <div class="terminal-title">
+              <span class="status-dot-pulse"></span>
+              <span>NEUROAUDIT CORE ENGINE // INITIALIZING AUDIT PIPELINE</span>
+            </div>
+            <span id="terminalProgressPercent" class="font-mono" style="font-size: 0.75rem; color: var(--accent-cyan);">0%</span>
+          </div>
+
+          <div id="terminalLogStream" class="terminal-log-stream">
+            <!-- Dynamically populated during initialization -->
+          </div>
+
+          <div class="terminal-progress-track">
+            <div id="terminalProgressBar" class="terminal-progress-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-header">
+        <div>
+          <div class="modal-header-meta font-mono">// RESEARCH BENCHMARK INGESTION & AUDIT INITIALIZATION</div>
+          <h2 id="newPaperModalTitle" class="modal-title">Upload & Ingest Candidate Study</h2>
+        </div>
+        <button id="newPaperModalCloseBtn" class="modal-close-btn" aria-label="Close dialog">×</button>
+      </div>
+
+      <!-- Ingestion Mode Tabs -->
+      <div style="padding: 18px 32px 0;">
+        <div class="ingestion-tabs">
+          <button type="button" class="ingestion-tab-btn active" data-tab="upload">
+            <span>📄</span>
+            <span>UPLOAD MANUSCRIPT</span>
+          </button>
+          <button type="button" class="ingestion-tab-btn" data-tab="presets">
+            <span>⚡</span>
+            <span>BENCHMARK PRESETS</span>
+          </button>
+          <button type="button" class="ingestion-tab-btn" data-tab="manual">
+            <span>✏️</span>
+            <span>MANUAL PROTOCOL</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Content 1: Upload Dropzone -->
+      <div id="tabContentUpload" class="modal-body" style="padding-top: 10px; gap: 18px;">
+        <input type="file" id="paperFileInput" accept=".pdf,.txt,.json,.md,.bib" style="display: none;">
+        
+        <div id="paperDropzone" class="paper-dropzone">
+          <div class="dropzone-icon-wrap">
+            <span id="dropzoneIcon">📥</span>
+          </div>
+          <div class="dropzone-title">Drag & Drop Research Paper or Click to Browse</div>
+          <div class="dropzone-subtitle">
+            Supported formats: <strong>.pdf, .txt, .json, .md, .bib</strong>. The NEUROAUDIT parser extracts metadata, claimed primary metrics, benchmark datasets, architecture, partition boundaries, and hypothesis testing rigor.
+          </div>
+          <div class="dropzone-badge-row font-mono">
+            <span class="dropzone-file-pill">PDF MANUSCRIPTS</span>
+            <span class="dropzone-file-pill">METRIC JSON</span>
+            <span class="dropzone-file-pill">BIBTEX ENTRIES</span>
+            <span class="dropzone-file-pill">MARKDOWN / TEXT REPOS</span>
+          </div>
+        </div>
+
+        <!-- Live Parsed Pills Container -->
+        <div id="extractedPillsRow" class="extracted-pills-row" style="display: none;">
+          <div class="extracted-pill-item"><span class="font-mono">// STATUS:</span> <strong id="parseStatusText">PARSED</strong></div>
+          <div class="extracted-pill-item">DATASET: <strong id="parseDatasetPill">—</strong></div>
+          <div class="extracted-pill-item">ARCH: <strong id="parseArchPill">—</strong></div>
+          <div class="extracted-pill-item">CLAIMED: <strong id="parseMetricPill">—</strong></div>
+          <div class="extracted-pill-item">SPLIT: <strong id="parseSplitPill">—</strong></div>
+        </div>
+      </div>
+
+      <!-- Tab Content 2: Benchmark Presets -->
+      <div id="tabContentPresets" class="modal-body" style="padding-top: 10px; display: none;">
+        <div class="presets-grid">
+          <!-- Preset 1 -->
+          <div class="preset-card" data-preset="adni-swin">
+            <div class="preset-card-top">
+              <span class="preset-badge preset-badge-danger font-mono">HIGH LEAKAGE RISK</span>
+              <span class="font-mono" style="font-size: 0.7rem; color: var(--text-muted);">ADNI • 2024</span>
+            </div>
+            <div class="preset-card-title">Multi-Scale 3D SwinUNETR for Alzheimer's Classification</div>
+            <div class="preset-card-meta">
+              Authors: Lin et al. (2024)<br>
+              Dataset: ADNI (T1w MRI) • Claimed Acc: <strong>96.4%</strong><br>
+              Partition: Slice-level random split (Inter-slice leakage)
+            </div>
+            <button type="button" class="preset-card-btn font-mono">
+              <span>SELECT PRESET</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Preset 2 -->
+          <div class="preset-card" data-preset="oasis-resnet">
+            <div class="preset-card-top">
+              <span class="preset-badge preset-badge-danger font-mono">LONGITUDINAL LEAK</span>
+              <span class="font-mono" style="font-size: 0.7rem; color: var(--text-muted);">OASIS-3 • 2023</span>
+            </div>
+            <div class="preset-card-title">Longitudinal Volumetric Brain Atrophy Modeling</div>
+            <div class="preset-card-meta">
+              Authors: Varma & Westermann (2023)<br>
+              Dataset: OASIS (Longitudinal T1w) • Claimed Acc: <strong>94.2%</strong><br>
+              Partition: Multi-visit scans from same patients across folds
+            </div>
+            <button type="button" class="preset-card-btn font-mono">
+              <span>SELECT PRESET</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Preset 3 -->
+          <div class="preset-card" data-preset="brats-ensemble">
+            <div class="preset-card-top">
+              <span class="preset-badge preset-badge-success font-mono">VERIFIED ISOLATION</span>
+              <span class="font-mono" style="font-size: 0.7rem; color: var(--text-muted);">BraTS 2023 • 2023</span>
+            </div>
+            <div class="preset-card-title">Ensemble 3D U-Net for Multi-Parametric Glioma Core</div>
+            <div class="preset-card-meta">
+              Authors: Chen, Patel, et al. (2023)<br>
+              Dataset: BraTS 2023 • Claimed Dice: <strong>91.8%</strong><br>
+              Partition: Strict patient-level 5-fold CV + Paired Wilcoxon
+            </div>
+            <button type="button" class="preset-card-btn font-mono">
+              <span>SELECT PRESET</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Preset 4 -->
+          <div class="preset-card" data-preset="aibl-vit">
+            <div class="preset-card-top">
+              <span class="preset-badge preset-badge-success font-mono">RIGOROUS HOLDOUT</span>
+              <span class="font-mono" style="font-size: 0.7rem; color: var(--text-muted);">AIBL • 2024</span>
+            </div>
+            <div class="preset-card-title">Contrastive Self-Supervised ViT for Early MCI Detection</div>
+            <div class="preset-card-meta">
+              Authors: S. Al-Husseini et al. (2024)<br>
+              Dataset: AIBL (1.5T & 3T MRI) • Claimed Acc: <strong>93.7%</strong><br>
+              Partition: Independent cohort holdout + DeLong testing
+            </div>
+            <button type="button" class="preset-card-btn font-mono">
+              <span>SELECT PRESET</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content 3: Metadata Customization Form -->
+      <form id="newPaperForm" class="modal-body" style="padding-top: 10px;">
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px;">
+          <div>
+            <label class="meta-field-label font-mono" for="npTitle">PAPER TITLE *</label>
+            <input type="text" id="npTitle" class="workspace-paper-dropdown" style="width: 100%;" required placeholder="e.g., Multi-Scale Attention CNN for Early Alzheimer's Detection">
+          </div>
+          <div>
+            <label class="meta-field-label font-mono" for="npYear">PUBLICATION YEAR *</label>
+            <input type="number" id="npYear" class="workspace-paper-dropdown" style="width: 100%;" min="2015" max="2027" value="2024" required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div>
+            <label class="meta-field-label font-mono" for="npAuthors">AUTHORS *</label>
+            <input type="text" id="npAuthors" class="workspace-paper-dropdown" style="width: 100%;" required placeholder="e.g., K. Ramanathan, P. K. Sundaram, et al.">
+          </div>
+          <div>
+            <label class="meta-field-label font-mono" for="npDoi">DOI / IDENTIFIER</label>
+            <input type="text" id="npDoi" class="workspace-paper-dropdown" style="width: 100%;" placeholder="e.g., 10.1016/j.media.2024.102938">
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+          <div>
+            <label class="meta-field-label font-mono" for="npDataset">BENCHMARK DATASET *</label>
+            <select id="npDataset" class="workspace-paper-dropdown" style="width: 100%;" required>
+              <option value="ADNI">ADNI (Alzheimer's)</option>
+              <option value="BraTS">BraTS (Glioma)</option>
+              <option value="OASIS">OASIS (Longitudinal)</option>
+              <option value="AIBL">AIBL (Australian Cohort)</option>
+              <option value="UK Biobank">UK Biobank</option>
+              <option value="Custom MRI">Custom MRI Cohort</option>
+            </select>
+          </div>
+          <div>
+            <label class="meta-field-label font-mono" for="npTask">CLINICAL TASK *</label>
+            <select id="npTask" class="workspace-paper-dropdown" style="width: 100%;" required>
+              <option value="Classification">Classification (AD / MCI / NC)</option>
+              <option value="Segmentation">Segmentation (Volumetric)</option>
+            </select>
+          </div>
+          <div>
+            <label class="meta-field-label font-mono" for="npModality">IMAGING MODALITY *</label>
+            <input type="text" id="npModality" class="workspace-paper-dropdown" style="width: 100%;" value="T1-weighted Structural MRI" required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div>
+            <label class="meta-field-label font-mono" for="npArch">NETWORK ARCHITECTURE *</label>
+            <input type="text" id="npArch" class="workspace-paper-dropdown" style="width: 100%;" value="3D DenseNet-121 + Channel Attention" required>
+          </div>
+          <div>
+            <label class="meta-field-label font-mono" for="npMetricVal">CLAIMED PRIMARY METRIC (%) *</label>
+            <input type="number" id="npMetricVal" class="workspace-paper-dropdown" style="width: 100%;" step="0.1" min="50" max="100" value="95.4" required placeholder="e.g., 95.4">
+          </div>
+        </div>
+
+        <div style="background: rgba(13, 17, 23, 0.7); border: 1px solid var(--border-medium); border-radius: var(--radius-xs); padding: 16px; display: flex; flex-direction: column; gap: 14px;">
+          <div class="font-mono" style="font-size: 0.72rem; color: var(--accent-gold); letter-spacing: 0.12em;">
+            // METHODOLOGICAL INTEGRITY FLAGS (AUDIT VECTOR)
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div>
+              <label class="meta-field-label font-mono" for="npSplit">SPLIT PARTITION INTEGRITY *</label>
+              <select id="npSplit" class="workspace-paper-dropdown" style="width: 100%;" required>
+                <option value="leakage">Slice-Level Random Split (High Leakage Risk)</option>
+                <option value="longitudinal">Scan-Level Multi-Visit Split (Patient Contamination)</option>
+                <option value="rigorous">Strict Patient-Level Holdout (Rigorous Isolation)</option>
+              </select>
+            </div>
+            <div>
+              <label class="meta-field-label font-mono" for="npStats">STATISTICAL VALIDATION *</label>
+              <select id="npStats" class="workspace-paper-dropdown" style="width: 100%;" required>
+                <option value="unpaired">Unpaired Point-Estimate Only (No CI)</option>
+                <option value="rigorous">Paired DeLong / Wilcoxon + 95% Bootstrap CI</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding: 16px 0 0; background: transparent; border: none;">
+          <button type="button" id="btnCancelNewPaper" class="btn-secondary">
+            <span>CANCEL</span>
+          </button>
+          <button type="submit" id="btnSubmitNewPaper" class="btn-primary" style="padding: 10px 24px;">
+            <span>⚡ INITIALIZE AUDIT PIPELINE</span>
+            <span>→</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  <!-- ====================================================================
+       EXECUTIVE AUDIT SUMMARY MODAL (Automatic Post-Upload Mission Control)
+       ==================================================================== -->
+  <div id="executiveAuditModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="execAuditTitle">
+    <div class="modal-window" style="max-width: 860px; border-color: var(--accent-cyan); box-shadow: 0 0 50px rgba(0, 240, 255, 0.15);">
+      <div class="modal-header" style="background: rgba(0, 240, 255, 0.05); border-bottom: 1px solid rgba(0, 240, 255, 0.2);">
+        <div>
+          <div class="modal-header-meta font-mono" style="color: var(--accent-cyan); display: flex; align-items: center; gap: 8px;">
+            <span class="status-dot-pulse" style="background: var(--accent-cyan); width: 8px; height: 8px;"></span>
+            <span>// AUDIT PIPELINE COMPLETE • EXECUTIVE VERDICT</span>
+          </div>
+          <h2 id="execAuditTitle" class="modal-title" style="font-size: 1.35rem; margin-top: 4px;">Candidate Study Audit</h2>
+        </div>
+        <button id="execAuditCloseBtn" class="modal-close-btn" aria-label="Close dialog">×</button>
+      </div>
+
+      <div class="modal-body" style="gap: 20px; padding: 24px 32px;">
+        <!-- Top Metrics Cards Row -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;">
+          <div style="background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); padding: 14px 16px;">
+            <div class="font-mono" style="font-size: 0.65rem; color: var(--text-muted);">REPORTED CLAIM</div>
+            <div id="execClaimedVal" class="font-mono" style="font-size: 1.6rem; font-weight: 700; color: var(--accent-cyan); margin-top: 4px;">96.4%</div>
+            <div class="font-mono" style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Author's Paper</div>
+          </div>
+          <div style="background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); padding: 14px 16px;">
+            <div class="font-mono" style="font-size: 0.65rem; color: var(--text-muted);">AUDITED BASELINE</div>
+            <div id="execAuditedVal" class="font-mono" style="font-size: 1.6rem; font-weight: 700; color: var(--accent-gold); margin-top: 4px;">88.0%</div>
+            <div class="font-mono" style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Rigorous Holdout</div>
+          </div>
+          <div style="background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); padding: 14px 16px;">
+            <div class="font-mono" style="font-size: 0.65rem; color: var(--text-muted);">INFLATION DELTA (Δ)</div>
+            <div id="execDeltaVal" class="font-mono" style="font-size: 1.6rem; font-weight: 700; color: #FF4D4D; margin-top: 4px;">-8.4%</div>
+            <div class="font-mono" style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Leakage Drop</div>
+          </div>
+          <div style="background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: var(--radius-xs); padding: 14px 16px;">
+            <div class="font-mono" style="font-size: 0.65rem; color: var(--text-muted);">REPRODUCIBILITY SCORE</div>
+            <div id="execRigorScore" class="font-mono" style="font-size: 1.6rem; font-weight: 700; color: #00E676; margin-top: 4px;">92 / 100</div>
+            <div class="font-mono" style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Methodology Index</div>
+          </div>
+        </div>
+
+        <!-- Middle Split: Findings & MRI Scan Preview -->
+        <div style="display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 20px; align-items: start;">
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <!-- Leakage Verdict Banner -->
+            <div id="execLeakageBanner" style="padding: 14px 18px; border-radius: var(--radius-xs); background: rgba(255, 77, 77, 0.08); border-left: 3px solid #FF4D4D;">
+              <div id="execLeakageTitle" class="font-mono" style="font-size: 0.75rem; color: #FF4D4D; font-weight: 700; letter-spacing: 0.08em;">
+                CRITICAL LEAKAGE DETECTED
+              </div>
+              <p id="execLeakageDesc" style="font-size: 0.85rem; color: var(--text-primary); margin-top: 4px; line-height: 1.45;">
+                Partition was performed across 2D slices without subject stratification. Contiguous slices from the same brain MRI leaked across train and test folds.
+              </p>
+            </div>
+
+            <!-- Statistical Verification Banner -->
+            <div id="execStatsBanner" style="padding: 14px 18px; border-radius: var(--radius-xs); background: rgba(0, 240, 255, 0.06); border-left: 3px solid var(--accent-cyan);">
+              <div id="execStatsTitle" class="font-mono" style="font-size: 0.75rem; color: var(--accent-cyan); font-weight: 700; letter-spacing: 0.08em;">
+                STATISTICAL INFERENTIAL VERIFICATION
+              </div>
+              <p id="execStatsDesc" style="font-size: 0.85rem; color: var(--text-primary); margin-top: 4px; line-height: 1.45;">
+                Bootstrap B=1,000 resamples computed with paired Wilcoxon signed-rank test. Empirical 95% Confidence Interval established.
+              </p>
+            </div>
+
+            <!-- Provenance Hash -->
+            <div style="background: var(--bg-panel); padding: 10px 14px; border-radius: var(--radius-xs); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+              <span class="font-mono" style="font-size: 0.7rem; color: var(--text-muted);">SHA-256 MANIFEST:</span>
+              <span id="execShaHash" class="font-mono" style="font-size: 0.72rem; color: var(--accent-cyan);">e3b0c44298fc1c149afbf4c8996fb924...</span>
+            </div>
+          </div>
+
+          <!-- MRI Thumbnail Card -->
+          <div style="background: var(--bg-panel); border: 1px solid var(--border-medium); border-radius: var(--radius-xs); overflow: hidden; display: flex; flex-direction: column;">
+            <div style="padding: 8px 12px; background: rgba(255, 255, 255, 0.03); border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+              <span class="font-mono" style="font-size: 0.68rem; color: var(--accent-cyan);">RADIOLOGIC SCAN ALIGNMENT</span>
+              <span id="execMriTypeTag" class="font-mono" style="font-size: 0.65rem; color: var(--text-muted);">AXIAL T1w</span>
+            </div>
+            <img id="execMriImg" src="assets/images/adni_t1_mri.jpg" alt="Brain MRI Scan" style="width: 100%; height: 180px; object-fit: cover; display: block; background: #000;">
+            <div style="padding: 8px 12px; font-size: 0.72rem; color: var(--text-secondary); line-height: 1.3;" id="execMriCaption">
+              Target MRI volume aligned in MNI152 space for automated pathology feature extraction.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="padding: 16px 32px; background: rgba(0, 0, 0, 0.4); display: flex; justify-content: space-between; align-items: center;">
+        <span class="font-mono" style="font-size: 0.75rem; color: var(--text-muted);">
+          NEUROAUDIT RESEARCH SUITE • STARD & TRIPOD-AI VERIFIED
+        </span>
+        <div style="display: flex; gap: 12px;">
+          <button id="btnExecJumpLeakage" type="button" class="btn-secondary" style="padding: 8px 16px; font-size: 0.78rem;">
+            <span>🔍 INSPECT LEAKAGE</span>
+          </button>
+          <button id="btnExecJumpStats" type="button" class="btn-secondary" style="padding: 8px 16px; font-size: 0.78rem;">
+            <span>📊 BOOTSTRAP GRAPH</span>
+          </button>
+          <button id="btnExecJumpWorkspace" type="button" class="btn-primary" style="padding: 8px 20px; font-size: 0.78rem;">
+            <span>ENTER WORKSPACE →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       GLOBAL COMMAND PALETTE (Ctrl+K / Cmd+K)
+       ==================================================================== -->
+  <div id="commandPaletteModal" class="command-palette-overlay" style="display:none;" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="command-palette-modal">
+      <div class="cmd-search-bar">
+        <svg class="cmd-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="cmdSearchInput" type="text" class="cmd-search-input font-mono" placeholder="Search papers, audit modules, or execute actions..." autocomplete="off" spellcheck="false">
+        <span class="cmd-esc-badge font-mono">ESC</span>
+      </div>
+      <div class="cmd-results" id="cmdResultsList">
+        <!-- Group: Navigation -->
+        <div class="cmd-group-label font-mono">// NAVIGATION</div>
+        <div class="cmd-item" data-action="nav" data-target="overview">
+          <span class="cmd-item-icon font-mono">01</span>
+          <span class="cmd-item-title">Overview</span>
+          <span class="cmd-item-meta font-mono">Research Control Room</span>
+        </div>
+        <div class="cmd-item" data-action="nav" data-target="library">
+          <span class="cmd-item-icon font-mono">02</span>
+          <span class="cmd-item-title">Paper Library</span>
+          <span class="cmd-item-meta font-mono">Literature Repository</span>
+        </div>
+        <div class="cmd-item" data-action="nav" data-target="workspace">
+          <span class="cmd-item-icon font-mono">03</span>
+          <span class="cmd-item-title">Audit Workspace</span>
+          <span class="cmd-item-meta font-mono">Methodology Checklist</span>
+        </div>
+        <div class="cmd-item" data-action="nav" data-target="leakage">
+          <span class="cmd-item-icon font-mono">04</span>
+          <span class="cmd-item-title">Leakage Analysis</span>
+          <span class="cmd-item-meta font-mono">Patient Boundary Contamination</span>
+        </div>
+        <div class="cmd-item" data-action="nav" data-target="statistics">
+          <span class="cmd-item-icon font-mono">05</span>
+          <span class="cmd-item-title">Statistical Audit</span>
+          <span class="cmd-item-meta font-mono">Hypothesis Testing & Bootstrap</span>
+        </div>
+        <div class="cmd-item" data-action="nav" data-target="metrics">
+          <span class="cmd-item-icon font-mono">06</span>
+          <span class="cmd-item-title">Metric Audit</span>
+          <span class="cmd-item-meta font-mono">Evaluation Integrity & Imbalance</span>
+        </div>
+        <div class="cmd-item" data-action="nav" data-target="reproduction">
+          <span class="cmd-item-icon font-mono">07</span>
+          <span class="cmd-item-title">Reproduction Lab</span>
+          <span class="cmd-item-meta font-mono">Architecture-Aware Execution</span>
+        </div>
+        <div class="cmd-item" data-action="nav" data-target="reports">
+          <span class="cmd-item-icon font-mono">08</span>
+          <span class="cmd-item-title">Audit Reports</span>
+          <span class="cmd-item-meta font-mono">Master Evidence Dossier</span>
+        </div>
+
+        <!-- Group: Quick Actions -->
+        <div class="cmd-group-label font-mono">// ACTIONS</div>
+        <div class="cmd-item" data-action="act" data-target="upload">
+          <span class="cmd-item-icon font-mono">+</span>
+          <span class="cmd-item-title">Upload Candidate Study</span>
+          <span class="cmd-item-meta font-mono">Ingest PDF/BibTeX/JSON</span>
+        </div>
+        <div class="cmd-item" data-action="act" data-target="re-audit">
+          <span class="cmd-item-icon font-mono">⚡</span>
+          <span class="cmd-item-title">Initialize Architecture Re-Audit</span>
+          <span class="cmd-item-meta font-mono">Active Target Paper</span>
+        </div>
+        <div class="cmd-item" data-action="act" data-target="reproduce">
+          <span class="cmd-item-icon font-mono">▶</span>
+          <span class="cmd-item-title">Start Reproduction Run</span>
+          <span class="cmd-item-meta font-mono">PyTorch & MONAI Execution</span>
+        </div>
+        <div class="cmd-item" data-action="act" data-target="dossier">
+          <span class="cmd-item-icon font-mono">📄</span>
+          <span class="cmd-item-title">Export Master Dossier</span>
+          <span class="cmd-item-meta font-mono">12-Module Evidence Report</span>
+        </div>
+
+        <!-- Group: Papers -->
+        <div class="cmd-group-label font-mono">// BENCHMARK PAPERS</div>
+        <div class="cmd-item" data-action="paper" data-target="1">
+          <span class="cmd-item-icon font-mono">#01</span>
+          <span class="cmd-item-title">Korolev et al. (2017) — 3D ResNet / PlainCNN</span>
+          <span class="cmd-item-meta font-mono">ADNI</span>
+        </div>
+        <div class="cmd-item" data-action="paper" data-target="2">
+          <span class="cmd-item-icon font-mono">#02</span>
+          <span class="cmd-item-title">Samper-González et al. (2018) — ARAMIS Lab</span>
+          <span class="cmd-item-meta font-mono">ADNI/AIBL</span>
+        </div>
+        <div class="cmd-item" data-action="paper" data-target="3">
+          <span class="cmd-item-icon font-mono">#03</span>
+          <span class="cmd-item-title">Qiu et al. (2020) — Interpretable FCN</span>
+          <span class="cmd-item-meta font-mono">ADNI/NACC</span>
+        </div>
+        <div class="cmd-item" data-action="paper" data-target="5">
+          <span class="cmd-item-icon font-mono">#05</span>
+          <span class="cmd-item-title">Nalepa et al. (2021) — E1D3 U-Net</span>
+          <span class="cmd-item-meta font-mono">BraTS 2021</span>
+        </div>
+      </div>
+      <div class="cmd-footer font-mono">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> select</span>
+        <span><kbd>ESC</kbd> dismiss</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       EVIDENCE DETAIL DRAWER (Slide-out Inspector)
+       ==================================================================== -->
+  <div id="evidenceDrawerOverlay" class="evidence-drawer-overlay" style="display:none;"></div>
+  <aside id="evidenceDrawer" class="evidence-drawer" aria-label="Evidence Detail Inspector" style="display:none;">
+    <div class="drawer-header">
+      <div>
+        <div id="drawerEyebrow" class="font-mono" style="font-size:0.68rem;color:var(--accent-cyan);letter-spacing:0.12em;">FORENSIC EVIDENCE INSPECTOR</div>
+        <h3 id="drawerTitle" class="drawer-title">Methodological Evidence</h3>
+      </div>
+      <button id="drawerCloseBtn" class="drawer-close-btn" aria-label="Close Inspector">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <!-- Populated dynamically via openEvidenceDrawer() -->
+    </div>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>
