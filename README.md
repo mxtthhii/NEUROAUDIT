@@ -168,7 +168,6 @@ The current implementation includes illustrative paper records, interactive anal
 [![GitHub](https://img.shields.io/badge/GitHub-mxtthhii-181717?style=for-the-badge&logo=github)](https://github.com/mxtthhii)
 
 ---
-
 *Promoting transparency, reliability, and reproducibility in medical artificial intelligence.*
 
 ⭐ If you find this project interesting, consider starring the repository.
