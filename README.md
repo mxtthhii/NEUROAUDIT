@@ -65,20 +65,7 @@ The platform provides a structured audit workflow covering data leakage, preproc
 - Dice similarity coefficient
 - SHA-256 evidence integrity
 
-## 🏗️ System Workflow
 
-```mermaid
-flowchart TD
-    A[Research Paper] --> B[Claim and Protocol Analysis]
-    B --> C[Code and Environment Audit]
-    C --> D[Dataset Provenance]
-    D --> E[Preprocessing Audit]
-    E --> F[Split Integrity and Leakage Investigation]
-    F --> G[Reproduction Workflow]
-    G --> H[Statistical and Metric Analysis]
-    H --> I[Evidence Dossier]
-    I --> J[Audit Report]
-```
 
 ## 🛠️ Technology Stack
 
